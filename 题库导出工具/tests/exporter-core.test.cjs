@@ -1,0 +1,86 @@
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const core = require('../src/exporter-core.cjs');
+
+test('识别目录、工作区和习题 iframe 路由', () => {
+  assert.deepEqual(core.routeFromPath('/v2/web/studentLog/33556364'), { page: 'list', courseId: '33556364' });
+  assert.deepEqual(core.routeFromPath('/studentLog/33451874'), { page: 'list', courseId: '33451874' });
+  assert.deepEqual(core.routeFromPath('/ai-workspace/lms-graph/33451874/exercise/90568707'), {
+    page: 'exercise', courseId: '33451874', exerciseId: '90568707',
+  });
+  assert.deepEqual(core.routeFromPath('/v2/web/iframe-exercise/33556364/90399782'), {
+    page: 'exercise', courseId: '33556364', exerciseId: '90399782', frame: true,
+  });
+  assert.equal(core.routeFromPath('/other/page'), null);
+});
+
+test('识别四种已支持题型', () => {
+  for (const [raw, order, type] of [
+    ['1、单选题（1分）', 1, 'single'],
+    ['2. 多选题', 2, 'multiple'],
+    ['3、判断题', 3, 'judge'],
+    ['4、填空题', 4, 'blank'],
+  ]) {
+    const parsed = core.parseHeader(raw);
+    assert.equal(parsed.order, order);
+    assert.equal(parsed.type, type);
+  }
+  assert.throws(() => core.parseHeader('5、论述题'), /无法识别题号或题型/);
+});
+
+test('填空题题干不依赖可选的编辑器样式类', () => {
+  const first = { id: 'fill-content' };
+  const body = { querySelector: () => null, firstElementChild: first };
+  assert.equal(core.findStem(body, 'blank'), first);
+  assert.equal(core.findStem(body, 'single'), null);
+  const standard = { id: 'standard' };
+  assert.equal(core.findStem({ querySelector: () => standard, firstElementChild: first }, 'blank'), standard);
+});
+
+test('选择题答案统一为去重排序的大写字母', () => {
+  assert.equal(core.parseChoiceAnswer('正确答案：C'), 'C');
+  assert.equal(core.parseChoiceAnswer('正确答案： ｃａｂ'), 'ABC');
+  assert.equal(core.parseChoiceAnswer('答案解析：没有公布'), null);
+});
+
+test('解析多行及连续填空答案，不把可乱序说明并入答案', () => {
+  assert.deepEqual(core.parseBlankAnswers('填空1：注意力网络\n填空2：人工智能\n可乱序作答'), [
+    { blank: 1, answer: '注意力网络' },
+    { blank: 2, answer: '人工智能' },
+  ]);
+  assert.deepEqual(core.parseBlankAnswers('填空1：甲填空2：乙'), [
+    { blank: 1, answer: '甲' },
+    { blank: 2, answer: '乙' },
+  ]);
+  assert.throws(() => core.parseBlankAnswers('填空2：乙'), /编号不连续/);
+});
+
+test('字体解码保留空白，缺字时拒绝静默输出', () => {
+  const map = { '8282': '4e07', '4ee4': '4e09' };
+  assert.equal(core.decodeText('节 令\n', map), '万 三\n');
+  assert.throws(() => core.decodeText('未映射', map), /字体映射缺少字符/);
+});
+
+test('作答内容仅在确认全对时才能作为答案回退', () => {
+  const choices = [{ letter: 'A', selected: true }, { letter: 'B', selected: false }, { letter: 'C', selected: true }];
+  assert.equal(core.selectedChoiceAnswer(choices), 'AC');
+  assert.equal(core.blankSubmission(['甲', '乙']).length, 2);
+  assert.equal(core.blankSubmission(['甲', '']), null);
+});
+
+test('核验或停止后继续当前章时保留原队列模式', () => {
+  const queued = { queueMode: true, activeKey: '23', queue: [{ key: '22' }, { key: '23' }] };
+  assert.equal(core.shouldResumeQueue(queued, '23'), true);
+  assert.equal(core.shouldResumeQueue({ ...queued, queueMode: false }, '23'), false);
+  assert.equal(core.shouldResumeQueue({ ...queued, activeKey: '22' }, '23'), false);
+  assert.equal(core.shouldResumeQueue(queued, '999'), false);
+});
+
+test('汇总分别统计公布答案、全对回退和缺答案', () => {
+  const summary = core.summarize([{ questions: [
+    { answerSource: 'revealed' },
+    { answerSource: 'correct-submission' },
+    { answerSource: 'missing' },
+  ] }]);
+  assert.deepEqual(summary, { chapters: 1, questions: 3, revealed: 1, correctSubmission: 1, missing: 1 });
+});

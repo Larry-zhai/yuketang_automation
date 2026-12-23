@@ -1,0 +1,14 @@
+{
+  "name": "yuketang-question-exporter",
+  "version": "0.3.0",
+  "private": true,
+  "description": "雨课堂题库只读导出器及加密字体映射生成工具",
+  "scripts": {
+    "build": "node tools/build-exporter.cjs",
+    "check": "node --check yuketang-question-exporter.template.js && node --check yuketang-question-exporter.user.js && node --check src/exporter-core.cjs && node --check src/sfnt-codec.cjs && node --check tools/decode-font.cjs && node --check tools/build-font-profile.cjs && node --check tools/build-exporter.cjs && node --check tools/sanitize-har.cjs",
+    "test": "node --test tests"
+  },
+  "dependencies": {
+    "opentype.js": "2.0.2"
+  }
+}

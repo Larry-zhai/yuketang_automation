@@ -1,0 +1,156 @@
+const ExporterCore = (() => {
+  'use strict';
+
+  const TYPES = {
+    '单选': 'single',
+    '多选': 'multiple',
+    '判断': 'judge',
+    '填空': 'blank',
+  };
+
+  function cleanText(value) {
+    return String(value || '')
+      .normalize('NFKC')
+      .replace(/\u00a0/g, ' ')
+      .replace(/\r/g, '')
+      .split('\n')
+      .map(line => line.replace(/[\t ]+/g, ' ').trim())
+      .join('\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
+
+  function parseHeader(value) {
+    const text = cleanText(value);
+    const match = text.match(/^(\d+)\s*[.．、]?\s*(单选|多选|判断|填空)\s*题?/);
+    if (!match) throw new Error(`无法识别题号或题型：${text.slice(0, 60)}`);
+    return {
+      order: Number(match[1]),
+      type: TYPES[match[2]],
+      typeLabel: match[2] + '题',
+      raw: text,
+    };
+  }
+
+  function findStem(body, type) {
+    const standard = body.querySelector('.problem-body');
+    if (standard) return standard;
+    return type === 'blank' ? body.firstElementChild : null;
+  }
+
+  function parseChoiceAnswer(value) {
+    const text = cleanText(value);
+    const match = text.match(/正确答案\s*[:：]\s*([A-Z]+)/i);
+    if (!match) return null;
+    const answer = [...new Set(match[1].toUpperCase().split(''))].sort().join('');
+    return answer || null;
+  }
+
+  function parseBlankAnswers(value) {
+    const text = cleanText(value);
+    const answers = [];
+    const pattern = /填空\s*(\d+)\s*[:：]\s*([\s\S]*?)(?=填空\s*\d+\s*[:：]|(?:答案|试题)?解析\s*[:：]|$)/g;
+    for (const match of text.matchAll(pattern)) {
+      const answer = cleanText(match[2])
+        .replace(/\s*[（(]?可乱序作答[）)]?\s*$/, '')
+        .trim();
+      if (!answer) throw new Error(`填空 ${match[1]} 的正确答案为空，已停止。`);
+      answers.push({ blank: Number(match[1]), answer });
+    }
+    answers.sort((left, right) => left.blank - right.blank);
+    for (let i = 0; i < answers.length; i++) {
+      if (answers[i].blank !== i + 1) throw new Error('填空答案编号不连续，已停止。');
+    }
+    return answers.length ? answers : null;
+  }
+
+  function revealedAnswer(type, remark) {
+    if (type === 'blank') return parseBlankAnswers(remark);
+    return parseChoiceAnswer(remark);
+  }
+
+  function grade(button) {
+    if (!button) return 'unknown';
+    if (button.querySelector('.icon-status.half-danger, .text-status.half-danger')) return 'half';
+    if (button.querySelector('.icon-status.danger, .text-status.danger')) return 'wrong';
+    if (button.querySelector('.icon-status.success, .text-status.success')) return 'correct';
+    return button.classList.contains('primary') ? 'submitted' : 'unsubmitted';
+  }
+
+  function routeFromPath(pathname) {
+    let match = pathname.match(/^(?:\/v2\/web)?\/ai-workspace\/lms-graph\/(\d+)\/exercise\/(\d+)\/?$/);
+    if (match) return { page: 'exercise', courseId: match[1], exerciseId: match[2] };
+    match = pathname.match(/^\/v2\/web\/iframe-exercise\/(\d+)\/(\d+)\/?$/);
+    if (match) return { page: 'exercise', courseId: match[1], exerciseId: match[2], frame: true };
+    match = pathname.match(/^(?:\/v2\/web)?\/studentLog\/(\d+)\/?$/);
+    if (match) return { page: 'list', courseId: match[1] };
+    return null;
+  }
+
+  function exerciseRoute(pathname) {
+    const match = pathname.match(/^\/v2\/web\/iframe-exercise\/(\d+)\/(\d+)\/?$/);
+    return match ? { courseId: match[1], exerciseId: match[2] } : null;
+  }
+
+  function decodeText(value, mapping) {
+    let output = '';
+    for (const character of String(value || '')) {
+      if (/\s/u.test(character)) {
+        output += character;
+        continue;
+      }
+      const cipher = character.codePointAt(0).toString(16);
+      const plain = mapping && mapping[cipher];
+      if (!plain) throw new Error(`字体映射缺少字符 ${character}（U+${cipher.toUpperCase()}）。`);
+      output += String.fromCodePoint(Number.parseInt(plain, 16));
+    }
+    return output;
+  }
+
+  function selectedChoiceAnswer(choices) {
+    const answer = choices.filter(choice => choice.selected).map(choice => choice.letter).sort().join('');
+    return answer || null;
+  }
+
+  function blankSubmission(values) {
+    if (!values.length || values.some(value => !cleanText(value))) return null;
+    return values.map((value, index) => ({ blank: index + 1, answer: cleanText(value) }));
+  }
+
+  function shouldResumeQueue(state, exerciseId) {
+    return Boolean(exerciseId && state.queueMode && state.activeKey === exerciseId &&
+      state.queue.some(item => item.key === exerciseId));
+  }
+
+  function summarize(chapters) {
+    const summary = { chapters: chapters.length, questions: 0, revealed: 0, correctSubmission: 0, missing: 0 };
+    for (const chapter of chapters) {
+      for (const question of chapter.questions || []) {
+        summary.questions++;
+        if (question.answerSource === 'revealed') summary.revealed++;
+        else if (question.answerSource === 'correct-submission') summary.correctSubmission++;
+        else summary.missing++;
+      }
+    }
+    return summary;
+  }
+
+  return {
+    blankSubmission,
+    cleanText,
+    decodeText,
+    exerciseRoute,
+    findStem,
+    grade,
+    parseBlankAnswers,
+    parseChoiceAnswer,
+    parseHeader,
+    revealedAnswer,
+    routeFromPath,
+    selectedChoiceAnswer,
+    shouldResumeQueue,
+    summarize,
+  };
+})();
+
+if (typeof module !== 'undefined' && module.exports) module.exports = ExporterCore;
