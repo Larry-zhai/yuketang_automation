@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雨课堂题库只读导出器
 // @namespace    yuketang-question-exporter
-// @version      0.3.0
+// @version      0.4.0
 // @description  只读导出当前习题或目录中的全部作业，解码加密字体并保存 JSON；不自动提交答案
 // @match        https://www.yuketang.cn/studentLog/*
 // @match        https://www.yuketang.cn/v2/web/studentLog/*
@@ -36,7 +36,8 @@
   const FONT_PROFILE = /*__FONT_PROFILE__*/null;
   const {
     blankSubmission, cleanText, decodeText, exerciseRoute, findStem, grade, parseHeader,
-    revealedAnswer, routeFromPath, selectedChoiceAnswer, shouldResumeQueue, summarize,
+    rectIntersectsViewport, revealedAnswer, routeFromPath, selectedChoiceAnswer, shouldResumeQueue,
+    studyContentEntry, summarize,
   } = ExporterCore;
   const initialRoute = routeFromPath(location.pathname);
   if (!initialRoute) {
@@ -172,11 +173,17 @@
     return output;
   }
 
+  function verificationVisible(element) {
+    if (!visible(element)) return false;
+    const view = element.ownerDocument.defaultView;
+    return rectIntersectsViewport(element.getBoundingClientRect(), view.innerWidth, view.innerHeight);
+  }
+
   function findVerification() {
     for (const doc of allDocuments()) {
       const overlays = doc.querySelectorAll('[role=dialog], [role=alertdialog], [aria-modal=true], .el-message-box__wrapper, .el-dialog__wrapper, iframe');
       for (const element of overlays) {
-        if (!visible(element)) continue;
+        if (!verificationVisible(element)) continue;
         const message = [element.title, element.innerText, element.getAttribute('src')].filter(Boolean).join(' ');
         if (/安全验证|安全识别|人工验证|人机验证|验证码|滑动验证|访问过于频繁|captcha|challenge|\/bframe\b/i.test(message)) {
           return message.slice(0, 300);
@@ -451,7 +458,9 @@
       await sleep(150);
     }
     if (lastError) throw lastError;
-    fail(`等待第 ${expectedOrder} 题超时，已停止。`);
+    const error = new Error(`等待第 ${expectedOrder} 题超时，已停止。`);
+    error.name = 'QuestionNavigationTimeout';
+    throw error;
   }
 
   function orderButtons(doc) {
@@ -472,6 +481,29 @@
     if (buttons.length > order) return { button: buttons[order] };
     if (disabled || !buttons.length) return { done: true };
     fail('无法确定是否还有下一题，已停止。');
+  }
+
+  async function advanceQuestion(context, navigation, order) {
+    let lastError = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      navigation.button.click();
+      try {
+        return await waitForQuestion(context, order + 1);
+      } catch (error) {
+        if (error.name !== 'QuestionNavigationTimeout') throw error;
+        lastError = error;
+        const current = await waitForQuestion(context, null);
+        if (current.order === order + 1) return current;
+        if (current.order !== order) throw error;
+        if (attempt === 1) break;
+        navigation = nextControl(context.doc, order);
+        if (navigation.done) throw error;
+        setStatus(`第 ${order} 题首次翻题未生效，将重试一次…`, '只重试题目导航，不会点击选项或提交答案。');
+        console.warn(`[雨课堂题库导出器] 第 ${order} 题首次翻题未生效，将重试一次。`);
+        await sleep(500);
+      }
+    }
+    throw lastError;
   }
 
   function chapterDescriptor(here) {
@@ -534,8 +566,7 @@
 
       const navigation = nextControl(context.doc, parsed.order);
       if (navigation.done) break;
-      navigation.button.click();
-      parsed = await waitForQuestion(context, parsed.order + 1);
+      parsed = await advanceQuestion(context, navigation, parsed.order);
       if (count === 999) fail('题目数量超过 1000，已停止。');
     }
 
@@ -585,6 +616,29 @@
       seen.add(key);
       chapters.push({ key, type, title: cleanText(titleElement.textContent) || `章节 ${key}` });
     }
+
+    // 新版“学习内容”在同源 iframe 中渲染，数值 ID 只存在于条目的 leafData。
+    for (const doc of allDocuments()) {
+      for (const row of doc.querySelectorAll('.leaf-detail')) {
+        if (!visible(row)) continue;
+        const icon = row.querySelector('.leaf-title i');
+        const homeworkIcon = icon?.classList.contains('icon--zuoye');
+        const examIcon = icon?.classList.contains('icon--kaoshi');
+        if (!homeworkIcon && !examIcon) continue;
+        const data = row.__vue__?.$parent?.$props?.leafData;
+        const entry = studyContentEntry(data, courseId);
+        if (!entry || (homeworkIcon && entry.type !== '作业') || (examIcon && entry.type !== '考试')) {
+          fail('学习内容目录中的作业/考试标识无法确认，已停止。');
+        }
+        if (entry.type === '考试' && !includeExams) continue;
+        if (data.is_locked || data.is_show === false) fail(`“${entry.title}”当前不可打开，已停止。`);
+        const domTitle = cleanText(row.querySelector('.leaf-title .title')?.textContent || '');
+        if (!domTitle || domTitle !== entry.title) fail('学习内容目录标题与条目数据不一致，已停止。');
+        if (seen.has(entry.key)) continue;
+        seen.add(entry.key);
+        chapters.push(entry);
+      }
+    }
     return chapters;
   }
 
@@ -608,6 +662,17 @@
     if (currentRoute?.page === 'exercise' && currentRoute.exerciseId === next.key) return runChapter(signal, true);
     if (locateExercise(next.key)) return runChapter(signal, true);
     setStatus(`正在打开：${next.title}`, `剩余 ${state.queue.filter(item => state.chapters[item.key]?.status !== 'complete').length} 章。`);
+    if (next.url) {
+      checkSafety(signal);
+      const target = new URL(next.url, location.origin);
+      const route = routeFromPath(target.pathname);
+      if (target.origin !== location.origin || route?.page !== 'exercise' ||
+          route.courseId !== courseId || route.exerciseId !== next.key) {
+        fail(`“${next.title}”的习题地址校验失败，已停止。`);
+      }
+      location.assign(target.href);
+      return;
+    }
     const until = Date.now() + 20000;
     let row = null;
     while (Date.now() < until) {
@@ -636,7 +701,7 @@
     if (routeFromPath(location.pathname)?.page !== 'list') fail('请在课程学习目录页使用全部章节功能。');
     if (!state.queue.length) {
       const queue = readChapterList();
-      if (!queue.length) fail('当前目录没有读取到作业章节。请等待目录加载；若需考试，请先勾选包含考试。');
+      if (!queue.length) fail('当前目录没有读取到作业章节。全课程导出请切换到“学习内容”并等待目录加载；若需考试，请先勾选包含考试。');
       state.queue = queue;
       state.options = { includeExams: examCheckbox.checked };
       state.returnUrl = location.href;

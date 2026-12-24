@@ -14,6 +14,29 @@ test('识别目录、工作区和习题 iframe 路由', () => {
   assert.equal(core.routeFromPath('/other/page'), null);
 });
 
+test('学习内容目录使用真实 leafData 生成同源习题地址', () => {
+  assert.deepEqual(core.studyContentEntry({
+    id: 89075948,
+    chapter_id: 16947283,
+    leaf_type: 6,
+    name: '第一讲：习题',
+  }, 33311258), {
+    key: '89075948',
+    type: '作业',
+    title: '第一讲:习题',
+    url: '/ai-workspace/lms-graph/33311258/exercise/89075948?is_chapter=1&node_id=16947283',
+  });
+  assert.equal(core.studyContentEntry({ id: 1, chapter_id: 2, leaf_type: 5, name: '期末考试题' }, 33311258).type, '考试');
+  assert.equal(core.studyContentEntry({ id: 1, chapter_id: 2, leaf_type: 0, name: '视频' }, 33311258), null);
+  assert.equal(core.studyContentEntry({ id: '未知', chapter_id: 2, leaf_type: 6 }, 33311258), null);
+});
+
+test('核验容器必须与视口相交，屏幕外容器不算可见核验', () => {
+  assert.equal(core.rectIntersectsViewport({ left: 0, top: -1000000, right: 300, bottom: -999850, width: 300, height: 150 }, 1699, 888), false);
+  assert.equal(core.rectIntersectsViewport({ left: 20, top: 20, right: 320, bottom: 170, width: 300, height: 150 }, 1699, 888), true);
+  assert.equal(core.rectIntersectsViewport({ left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 }, 1699, 888), false);
+});
+
 test('识别四种已支持题型', () => {
   for (const [raw, order, type] of [
     ['1、单选题（1分）', 1, 'single'],
@@ -41,6 +64,14 @@ test('选择题答案统一为去重排序的大写字母', () => {
   assert.equal(core.parseChoiceAnswer('正确答案：C'), 'C');
   assert.equal(core.parseChoiceAnswer('正确答案： ｃａｂ'), 'ABC');
   assert.equal(core.parseChoiceAnswer('答案解析：没有公布'), null);
+});
+
+test('判断题把页面公布的正确或错误识别为字母答案', () => {
+  assert.equal(core.parseJudgeAnswer('本题得分:1\n\n正确答案:正确'), 'A');
+  assert.equal(core.parseJudgeAnswer('正确答案：错误'), 'B');
+  assert.equal(core.revealedAnswer('judge', '正确答案：正确'), 'A');
+  assert.equal(core.revealedAnswer('judge', '正确答案：B'), 'B');
+  assert.equal(core.revealedAnswer('judge', '答案解析：没有公布'), null);
 });
 
 test('解析多行及连续填空答案，不把可乱序说明并入答案', () => {

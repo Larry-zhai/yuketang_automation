@@ -46,6 +46,12 @@ const ExporterCore = (() => {
     return answer || null;
   }
 
+  function parseJudgeAnswer(value) {
+    const text = cleanText(value);
+    const match = text.match(/正确答案\s*[:：]\s*(正确|错误)(?=\s|$|[（(])/);
+    return match ? (match[1] === '正确' ? 'A' : 'B') : null;
+  }
+
   function parseBlankAnswers(value) {
     const text = cleanText(value);
     const answers = [];
@@ -66,6 +72,7 @@ const ExporterCore = (() => {
 
   function revealedAnswer(type, remark) {
     if (type === 'blank') return parseBlankAnswers(remark);
+    if (type === 'judge') return parseJudgeAnswer(remark) || parseChoiceAnswer(remark);
     return parseChoiceAnswer(remark);
   }
 
@@ -90,6 +97,25 @@ const ExporterCore = (() => {
   function exerciseRoute(pathname) {
     const match = pathname.match(/^\/v2\/web\/iframe-exercise\/(\d+)\/(\d+)\/?$/);
     return match ? { courseId: match[1], exerciseId: match[2] } : null;
+  }
+
+  function studyContentEntry(data, courseId) {
+    const type = { 5: '考试', 6: '作业' }[Number(data?.leaf_type)];
+    const key = String(data?.id ?? '');
+    const chapterId = String(data?.chapter_id ?? '');
+    const classroomId = String(courseId ?? '');
+    if (!type || !/^\d+$/.test(key) || !/^\d+$/.test(chapterId) || !/^\d+$/.test(classroomId)) return null;
+    return {
+      key,
+      type,
+      title: cleanText(data.name) || `章节 ${key}`,
+      url: `/ai-workspace/lms-graph/${classroomId}/exercise/${key}?is_chapter=1&node_id=${chapterId}`,
+    };
+  }
+
+  function rectIntersectsViewport(rect, width, height) {
+    return Boolean(rect && rect.width > 0 && rect.height > 0 && width > 0 && height > 0 &&
+      rect.right > 0 && rect.bottom > 0 && rect.left < width && rect.top < height);
   }
 
   function decodeText(value, mapping) {
@@ -145,10 +171,13 @@ const ExporterCore = (() => {
     parseBlankAnswers,
     parseChoiceAnswer,
     parseHeader,
+    parseJudgeAnswer,
+    rectIntersectsViewport,
     revealedAnswer,
     routeFromPath,
     selectedChoiceAnswer,
     shouldResumeQueue,
+    studyContentEntry,
     summarize,
   };
 })();

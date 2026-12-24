@@ -1,0 +1,1279 @@
+{
+  "format": "yuketang-question-bank",
+  "version": 1,
+  "courseId": "33311258",
+  "createdAt": "2026-12-24T03:11:57.682Z",
+  "exportedAt": "2026-12-24T03:17:16.370Z",
+  "sourceDirectory": null,
+  "options": {
+    "includeExams": false
+  },
+  "chapters": [
+    {
+      "key": "89075948",
+      "courseId": "33311258",
+      "exerciseId": "89075948",
+      "title": "第一讲:习题",
+      "type": "作业",
+      "status": "complete",
+      "startedAt": "2026-12-24T03:12:32.368Z",
+      "questions": [
+        {
+          "order": 1,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(1分)",
+          "stem": "1938年,历史学家蒋廷黻在哪部著作的开篇总论中提出了著名的“蒋廷黻之问”?()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "《建国方略》"
+            },
+            {
+              "letter": "B",
+              "text": "《中国共产党历史》"
+            },
+            {
+              "letter": "C",
+              "text": "《中国近代史》"
+            },
+            {
+              "letter": "D",
+              "text": "《关于进一步全面深化改革的决定》"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "C",
+          "correctAnswer": "C",
+          "answerSource": "revealed",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:1\n\n正确答案:C"
+        },
+        {
+          "order": 2,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(1分)",
+          "stem": "称赞中国式现代化为全球南方提供“独特且日益契合的框架”的斯蒂芬·恩代格瓦,担任执行主任的智库来自哪个国家?()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "肯尼亚"
+            },
+            {
+              "letter": "B",
+              "text": "南非"
+            },
+            {
+              "letter": "C",
+              "text": "尼日利亚"
+            },
+            {
+              "letter": "D",
+              "text": "埃及"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "A",
+          "correctAnswer": "A",
+          "answerSource": "revealed",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:1\n\n正确答案:A"
+        },
+        {
+          "order": 3,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(1分)",
+          "stem": "以帕森斯等为代表的美国学者提出的经典现代化理论认为()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "每个国家都应探索符合自身国情的现代化道路"
+            },
+            {
+              "letter": "B",
+              "text": "发达国家的历史经验展现了通往现代化的必经之路"
+            },
+            {
+              "letter": "C",
+              "text": "后发国家根本不可能实现现代化"
+            },
+            {
+              "letter": "D",
+              "text": "现代化必须把工业化与海外殖民相结合"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "B",
+          "correctAnswer": "B",
+          "answerSource": "revealed",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:1\n\n正确答案:B"
+        },
+        {
+          "order": 4,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(1分)",
+          "stem": "长期以来西方先发国家把现代化描绘成一条预设好的“单行道”,可概括为哪个公式?()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "工业化+信息化+全球化"
+            },
+            {
+              "letter": "B",
+              "text": "工业化+城市化+民主化"
+            },
+            {
+              "letter": "C",
+              "text": "市场化+私有化+自由化"
+            },
+            {
+              "letter": "D",
+              "text": "城市化+福利国家+殖民扩张"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "B",
+          "correctAnswer": "B",
+          "answerSource": "revealed",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:1\n\n正确答案:B"
+        },
+        {
+          "order": 5,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(1分)",
+          "stem": "中国相对西方逐渐衰落的一个制度性原因是,从明朝后期开始,中国实行了()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "海外扩张政策"
+            },
+            {
+              "letter": "B",
+              "text": "闭关锁国政策"
+            },
+            {
+              "letter": "C",
+              "text": "自由贸易政策"
+            },
+            {
+              "letter": "D",
+              "text": "君主立宪政策"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "B",
+          "correctAnswer": "B",
+          "answerSource": "revealed",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:1\n\n正确答案:B"
+        },
+        {
+          "order": 6,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(1分)",
+          "stem": "19世纪80年代,谁就预料到一场大规模世界战争不可避免,并预言它会“把整个欧洲都吃得干干净净,比任何时候的蝗虫群还要吃得厉害”?()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "马克思"
+            },
+            {
+              "letter": "B",
+              "text": "恩格斯"
+            },
+            {
+              "letter": "C",
+              "text": "帕森斯"
+            },
+            {
+              "letter": "D",
+              "text": "列宁"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "B",
+          "correctAnswer": "B",
+          "answerSource": "revealed",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:1\n\n正确答案:B"
+        },
+        {
+          "order": 7,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(1分)",
+          "stem": "中国第一艘自制蒸汽轮船“万年清”号是哪一运动的产物?()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "戊戌变法"
+            },
+            {
+              "letter": "B",
+              "text": "洋务运动"
+            },
+            {
+              "letter": "C",
+              "text": "新民主主义革命"
+            },
+            {
+              "letter": "D",
+              "text": "改革开放"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "B",
+          "correctAnswer": "B",
+          "answerSource": "revealed",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:1\n\n正确答案:B"
+        },
+        {
+          "order": 8,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(1分)",
+          "stem": "“万年清”号之所以被设计成难度极高的兵商两用船,其根本原因是( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "一项深思熟虑的军事战略"
+            },
+            {
+              "letter": "B",
+              "text": "该设计在技术上的先进性"
+            },
+            {
+              "letter": "C",
+              "text": "经费掣肘,不得已而为之"
+            },
+            {
+              "letter": "D",
+              "text": "外国列强的直接干预"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "C",
+          "correctAnswer": "C",
+          "answerSource": "revealed",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:1\n\n正确答案:C"
+        },
+        {
+          "order": 9,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(1分)",
+          "stem": "如果说洋务派看到的危机是“器不如人”,那么以康有为、梁启超为代表的维新派痛感的是()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "器不如人"
+            },
+            {
+              "letter": "B",
+              "text": "制不如人"
+            },
+            {
+              "letter": "C",
+              "text": "人不如人"
+            },
+            {
+              "letter": "D",
+              "text": "地不如人"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "B",
+          "correctAnswer": "B",
+          "answerSource": "revealed",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:1\n\n正确答案:B"
+        },
+        {
+          "order": 10,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(1分)",
+          "stem": "1895年春天康有为联合千余名举人发起的“公车上书”,将变革的锋芒从船炮指向了()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "土地分配"
+            },
+            {
+              "letter": "B",
+              "text": "制度"
+            },
+            {
+              "letter": "C",
+              "text": "扫盲教育"
+            },
+            {
+              "letter": "D",
+              "text": "军事训练"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "B",
+          "correctAnswer": "B",
+          "answerSource": "revealed",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:1\n\n正确答案:B"
+        },
+        {
+          "order": 11,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(1分)",
+          "stem": "孙中山先生描绘“修建10万英里铁路、100万英里公路,建设东方大港、北方大港”宏伟蓝图的著作是()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "《中国近代史》"
+            },
+            {
+              "letter": "B",
+              "text": "《公车上书》"
+            },
+            {
+              "letter": "C",
+              "text": "《建国方略》"
+            },
+            {
+              "letter": "D",
+              "text": "《关于进一步全面深化改革的决定》"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "C",
+          "correctAnswer": "C",
+          "answerSource": "revealed",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:1\n\n正确答案:C"
+        },
+        {
+          "order": 12,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(1分)",
+          "stem": "毛泽东主席对近代以来现代化探索失败给出过精辟论断:一是社会制度腐败,二是()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "人口太多"
+            },
+            {
+              "letter": "B",
+              "text": "外援中断"
+            },
+            {
+              "letter": "C",
+              "text": "经济技术落后"
+            },
+            {
+              "letter": "D",
+              "text": "人民不够聪明"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "C",
+          "correctAnswer": "C",
+          "answerSource": "revealed",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:1\n\n正确答案:C"
+        },
+        {
+          "order": 13,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(1分)",
+          "stem": "中国式现代化的真正起点应当从何时算起?()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "1840年国门被炮舰轰开"
+            },
+            {
+              "letter": "B",
+              "text": "1978年改革开放初期"
+            },
+            {
+              "letter": "C",
+              "text": "1949年中华人民共和国成立"
+            },
+            {
+              "letter": "D",
+              "text": "1921年嘉兴南湖那条小船"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "D",
+          "correctAnswer": "D",
+          "answerSource": "revealed",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:1\n\n正确答案:D"
+        },
+        {
+          "order": 14,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(1分)",
+          "stem": "1949年,现代化工业产值只占中国工农业总产值的多少?()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "7%"
+            },
+            {
+              "letter": "B",
+              "text": "17%"
+            },
+            {
+              "letter": "C",
+              "text": "30%"
+            },
+            {
+              "letter": "D",
+              "text": "50%"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "B",
+          "correctAnswer": "B",
+          "answerSource": "revealed",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:1\n\n正确答案:B"
+        },
+        {
+          "order": 15,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(1分)",
+          "stem": "苏联对中国的援助在哪一年中断?()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "1949年"
+            },
+            {
+              "letter": "B",
+              "text": "1953年"
+            },
+            {
+              "letter": "C",
+              "text": "1960年"
+            },
+            {
+              "letter": "D",
+              "text": "1978年"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "C",
+          "correctAnswer": "C",
+          "answerSource": "revealed",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:1\n\n正确答案:C"
+        },
+        {
+          "order": 16,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(1分)",
+          "stem": "从第一个五年计划开始,中国集中力量建设了多少个重点项目?()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "18个"
+            },
+            {
+              "letter": "B",
+              "text": "156个"
+            },
+            {
+              "letter": "C",
+              "text": "300个"
+            },
+            {
+              "letter": "D",
+              "text": "540个"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "B",
+          "correctAnswer": "B",
+          "answerSource": "revealed",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:1\n\n正确答案:B"
+        },
+        {
+          "order": 17,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(1分)",
+          "stem": "在村里扫盲夜校第一次学会书写自己名字的申纪兰,是中华人民共和国历史上唯一连任多少届的全国人大代表?()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "5届"
+            },
+            {
+              "letter": "B",
+              "text": "10届"
+            },
+            {
+              "letter": "C",
+              "text": "13届"
+            },
+            {
+              "letter": "D",
+              "text": "18届"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "C",
+          "correctAnswer": "C",
+          "answerSource": "revealed",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:1\n\n正确答案:C"
+        },
+        {
+          "order": 18,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(1分)",
+          "stem": "1978年冬天,安徽凤阳小岗村的18户农民立下“生死状”、按下手印,实施了()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "人民公社制度"
+            },
+            {
+              "letter": "B",
+              "text": "“分田到户”的农业“大包干”"
+            },
+            {
+              "letter": "C",
+              "text": "全国扫盲运动"
+            },
+            {
+              "letter": "D",
+              "text": "156个重点工业项目"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "B",
+          "correctAnswer": "B",
+          "answerSource": "revealed",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:1\n\n正确答案:B"
+        },
+        {
+          "order": 19,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(1分)",
+          "stem": "邓小平是在哪一时间提出要“走出一条中国式的现代化道路”?()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "1978年出访日本期间"
+            },
+            {
+              "letter": "B",
+              "text": "1979年3月"
+            },
+            {
+              "letter": "C",
+              "text": "1987年“三步走”战略确立时"
+            },
+            {
+              "letter": "D",
+              "text": "2012年新时代开启时"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "B",
+          "correctAnswer": "B",
+          "answerSource": "revealed",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:1\n\n正确答案:B"
+        },
+        {
+          "order": 20,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(1分)",
+          "stem": "景宁2019年推出、并迭代AI辅助诊断的“智慧流动医院”模式,2024年在哪一国际场合亮相?()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "联合国大会"
+            },
+            {
+              "letter": "B",
+              "text": "日内瓦世界卫生大会"
+            },
+            {
+              "letter": "C",
+              "text": "二十国集团峰会"
+            },
+            {
+              "letter": "D",
+              "text": "达沃斯世界经济论坛"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "B",
+          "correctAnswer": "B",
+          "answerSource": "revealed",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:1\n\n正确答案:B"
+        },
+        {
+          "order": 21,
+          "type": "multiple",
+          "typeLabel": "多选题",
+          "score": "(2分)",
+          "stem": "下列哪些属于习近平总书记提出的擘画人类命运共同体的“六个现代化”?()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "公正合理的现代化"
+            },
+            {
+              "letter": "B",
+              "text": "人民至上的现代化"
+            },
+            {
+              "letter": "C",
+              "text": "生态友好的现代化"
+            },
+            {
+              "letter": "D",
+              "text": "和平安全的现代化"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "wrong",
+          "submittedAnswer": "A",
+          "correctAnswer": "ABCD",
+          "answerSource": "revealed",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:0\n\n正确答案:\n\nABCD\n(少选不得分)"
+        },
+        {
+          "order": 22,
+          "type": "multiple",
+          "typeLabel": "多选题",
+          "score": "(2分)",
+          "stem": "西方主流叙事遮蔽了其崛起背后的“血腥底色”。下列哪些被明确提及?()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "英国工业革命离不开海外市场的暴力开辟"
+            },
+            {
+              "letter": "B",
+              "text": "美国的崛起建立在原住民驱离与黑奴贸易之上"
+            },
+            {
+              "letter": "C",
+              "text": "欧洲福利国家的财富基底沉淀着数百年殖民掠夺"
+            },
+            {
+              "letter": "D",
+              "text": "日本战后崛起依靠新干线高速铁路"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "ABC",
+          "correctAnswer": "ABC",
+          "answerSource": "revealed",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:2\n\n正确答案:\n\nABC\n(少选不得分)"
+        },
+        {
+          "order": 23,
+          "type": "multiple",
+          "typeLabel": "多选题",
+          "score": "(2分)",
+          "stem": "描述不平等世界秩序的“三个从属于”,包括使()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "未开化和半开化的国家从属于文明的国家"
+            },
+            {
+              "letter": "B",
+              "text": "农民的民族从属于资产阶级的民族"
+            },
+            {
+              "letter": "C",
+              "text": "东方从属于西方"
+            },
+            {
+              "letter": "D",
+              "text": "后发国家从属于国际法"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "ABC",
+          "correctAnswer": "ABC",
+          "answerSource": "revealed",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:2\n\n正确答案:\n\nABC\n(少选不得分)"
+        },
+        {
+          "order": 24,
+          "type": "multiple",
+          "typeLabel": "多选题",
+          "score": "(2分)",
+          "stem": "下列哪些人物在讲稿中被列为洋务派?()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "曾国藩"
+            },
+            {
+              "letter": "B",
+              "text": "李鸿章"
+            },
+            {
+              "letter": "C",
+              "text": "左宗棠"
+            },
+            {
+              "letter": "D",
+              "text": "张之洞"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "ABCD",
+          "correctAnswer": "ABCD",
+          "answerSource": "revealed",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:2\n\n正确答案:\n\nABCD\n(少选不得分)"
+        },
+        {
+          "order": 25,
+          "type": "multiple",
+          "typeLabel": "多选题",
+          "score": "(2分)",
+          "stem": "光绪皇帝在百日维新期间颁发的新政诏令包括()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "废除八股"
+            },
+            {
+              "letter": "B",
+              "text": "兴建京师大学堂"
+            },
+            {
+              "letter": "C",
+              "text": "设立铁路矿务局"
+            },
+            {
+              "letter": "D",
+              "text": "允许民间办厂"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "ABCD",
+          "correctAnswer": "ABCD",
+          "answerSource": "revealed",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:2\n\n正确答案:\n\nABCD\n(少选不得分)"
+        },
+        {
+          "order": 26,
+          "type": "multiple",
+          "typeLabel": "多选题",
+          "score": "(2分)",
+          "stem": "中国共产党自诞生之日起就清醒认识到两项不可分割的任务,即( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "“破”——推翻腐朽的社会制度"
+            },
+            {
+              "letter": "B",
+              "text": "“立”——实现经济技术的长足发展"
+            },
+            {
+              "letter": "C",
+              "text": "忠实照搬西方议会制度"
+            },
+            {
+              "letter": "D",
+              "text": "维护皇权根基"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "AB",
+          "correctAnswer": "AB",
+          "answerSource": "revealed",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:2\n\n正确答案:\n\nAB\n(少选不得分)"
+        },
+        {
+          "order": 27,
+          "type": "multiple",
+          "typeLabel": "多选题",
+          "score": "(2分)",
+          "stem": "1949年之后这片土地上发生的具象变化包括()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "停泊在港口上百年的外国军舰被开走了"
+            },
+            {
+              "letter": "B",
+              "text": "“华人与狗不得入内”的牌子被砸碎了"
+            },
+            {
+              "letter": "C",
+              "text": "三亿多无地少地的农民第一次拥有了自己的土地"
+            },
+            {
+              "letter": "D",
+              "text": "中国立即超过了发达国家的GDP"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "ABC",
+          "correctAnswer": "ABC",
+          "answerSource": "revealed",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:2\n\n正确答案:\n\nABC\n(少选不得分)"
+        },
+        {
+          "order": 28,
+          "type": "multiple",
+          "typeLabel": "多选题",
+          "score": "(2分)",
+          "stem": "1949年的中国是一个“一穷二白”的国家。下列哪些描述了它当时的状况?()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "重工业几乎为零"
+            },
+            {
+              "letter": "B",
+              "text": "钢产量按人头分只够每人打一把菜刀"
+            },
+            {
+              "letter": "C",
+              "text": "5.4亿人口中超过80%是文盲"
+            },
+            {
+              "letter": "D",
+              "text": "当时印度的工业基础远在中国之上"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "ABCD",
+          "correctAnswer": "ABCD",
+          "answerSource": "revealed",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:2\n\n正确答案:\n\nABCD\n(少选不得分)"
+        },
+        {
+          "order": 29,
+          "type": "multiple",
+          "typeLabel": "多选题",
+          "score": "(2分)",
+          "stem": "20世纪50年代的扫盲运动取得了哪些成果?()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "砸碎了“女子无才便是德”的千年枷锁"
+            },
+            {
+              "letter": "B",
+              "text": "到1953年底有超过3000万妇女参加扫盲学习"
+            },
+            {
+              "letter": "C",
+              "text": "数以百万计的农民成为新中国第一批会计、技术员、拖拉机手"
+            },
+            {
+              "letter": "D",
+              "text": "打破了“劳心者治人,劳力者治于人”的知识垄断格局"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "ABCD",
+          "correctAnswer": "ABCD",
+          "answerSource": "revealed",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:2\n\n正确答案:\n\nABCD\n(少选不得分)"
+        },
+        {
+          "order": 30,
+          "type": "multiple",
+          "typeLabel": "多选题",
+          "score": "(2分)",
+          "stem": "今天中国式现代化仍然面临的严峻挑战包括()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "人口老龄化问题"
+            },
+            {
+              "letter": "B",
+              "text": "被美国卡脖子的芯片困境"
+            },
+            {
+              "letter": "C",
+              "text": "不平衡的城乡发展水平"
+            },
+            {
+              "letter": "D",
+              "text": "地方债务风险与房地产市场深度调整"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "ABCD",
+          "correctAnswer": "ABCD",
+          "answerSource": "revealed",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:2\n\n正确答案:\n\nABCD\n(少选不得分)"
+        },
+        {
+          "order": 31,
+          "type": "judge",
+          "typeLabel": "判断题",
+          "score": "(1分)",
+          "stem": "中国式现代化的起点应当从1978年改革开放算起。()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "正确"
+            },
+            {
+              "letter": "B",
+              "text": "错误"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "B",
+          "correctAnswer": "B",
+          "answerSource": "correct-submission",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:1\n\n正确答案:错误"
+        },
+        {
+          "order": 32,
+          "type": "judge",
+          "typeLabel": "判断题",
+          "score": "(1分)",
+          "stem": "帕森斯的经典现代化理论正确解释了广大后发国家的政治转型现实。()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "正确"
+            },
+            {
+              "letter": "B",
+              "text": "错误"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "B",
+          "correctAnswer": "B",
+          "answerSource": "correct-submission",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:1\n\n正确答案:错误"
+        },
+        {
+          "order": 33,
+          "type": "judge",
+          "typeLabel": "判断题",
+          "score": "(1分)",
+          "stem": "“万年清”号选用的立式蒸汽机虽节省了横向空间,却抬高了干舷,导致船舶重心上升、中弹概率增加。()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "正确"
+            },
+            {
+              "letter": "B",
+              "text": "错误"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "A",
+          "correctAnswer": "A",
+          "answerSource": "correct-submission",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:1\n\n正确答案:正确"
+        },
+        {
+          "order": 34,
+          "type": "judge",
+          "typeLabel": "判断题",
+          "score": "(1分)",
+          "stem": "甲午海战前,清廷上下忙于慈禧寿辰筹备,消极备战。()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "正确"
+            },
+            {
+              "letter": "B",
+              "text": "错误"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "A",
+          "correctAnswer": "A",
+          "answerSource": "correct-submission",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:1\n\n正确答案:正确"
+        },
+        {
+          "order": 35,
+          "type": "judge",
+          "typeLabel": "判断题",
+          "score": "(1分)",
+          "stem": "1912年中华民国成立后,中国的政党一度多达300余个。()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "正确"
+            },
+            {
+              "letter": "B",
+              "text": "错误"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "A",
+          "correctAnswer": "A",
+          "answerSource": "correct-submission",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:1\n\n正确答案:正确"
+        },
+        {
+          "order": 36,
+          "type": "judge",
+          "typeLabel": "判断题",
+          "score": "(1分)",
+          "stem": "工业化被称为是传统农业社会向现代工业社会转型这场变革的“发动机”。()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "正确"
+            },
+            {
+              "letter": "B",
+              "text": "错误"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "A",
+          "correctAnswer": "A",
+          "answerSource": "correct-submission",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:1\n\n正确答案:正确"
+        },
+        {
+          "order": 37,
+          "type": "judge",
+          "typeLabel": "判断题",
+          "score": "(1分)",
+          "stem": "邓小平主张用发达国家的标准来衡量中国的现代化。()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "正确"
+            },
+            {
+              "letter": "B",
+              "text": "错误"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "B",
+          "correctAnswer": "B",
+          "answerSource": "correct-submission",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:1\n\n正确答案:错误"
+        },
+        {
+          "order": 38,
+          "type": "judge",
+          "typeLabel": "判断题",
+          "score": "(1分)",
+          "stem": "1987年确立的“三步走”战略提出,到21世纪中叶基本实现现代化,达到中等发达国家水平。()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "正确"
+            },
+            {
+              "letter": "B",
+              "text": "错误"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "A",
+          "correctAnswer": "A",
+          "answerSource": "correct-submission",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:1\n\n正确答案:正确"
+        },
+        {
+          "order": 39,
+          "type": "judge",
+          "typeLabel": "判断题",
+          "score": "(1分)",
+          "stem": "2013年,习近平指出中国的现代化和西方发达国家一样,应当采取“串联式”的顺序发展过程。()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "正确"
+            },
+            {
+              "letter": "B",
+              "text": "错误"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "B",
+          "correctAnswer": "B",
+          "answerSource": "correct-submission",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:1\n\n正确答案:错误"
+        },
+        {
+          "order": 40,
+          "type": "judge",
+          "typeLabel": "判断题",
+          "score": "(1分)",
+          "stem": "2025年,中国经济总量超过140万亿元,近5年来对世界经济增长的贡献率平均在30%左右。()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "正确"
+            },
+            {
+              "letter": "B",
+              "text": "错误"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "correct",
+          "submittedAnswer": "A",
+          "correctAnswer": "A",
+          "answerSource": "correct-submission",
+          "answerNote": "",
+          "allowUnordered": false,
+          "answerRemark": "本题得分:1\n\n正确答案:正确"
+        }
+      ],
+      "completedAt": "2026-12-24T03:14:41.695Z",
+      "summary": {
+        "chapters": 1,
+        "questions": 40,
+        "revealed": 30,
+        "correctSubmission": 10,
+        "missing": 0
+      }
+    }
+  ],
+  "summary": {
+    "chapters": 1,
+    "questions": 40,
+    "revealed": 30,
+    "correctSubmission": 10,
+    "missing": 0
+  }
+}

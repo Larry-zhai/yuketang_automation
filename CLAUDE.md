@@ -4,34 +4,34 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 项目概览
 
-这是针对雨课堂的两个原有自动化浏览器用户脚本，以及一个独立的只读题库导出工具：
+这是针对雨课堂的两个独立自动化浏览器用户脚本，以及一个独立的只读题库导出工具：
 
-- `中国式现代化的理论与实践-雨课堂脚本与题库/yuketang-video.user.js`：针对课程 `33311258`（《中国式现代化的理论与实践》），按“未完成”列表顺序连播视频。
-- `中国式现代化的理论与实践-雨课堂脚本与题库/yuketang-homework-assist.user.js`：针对同一课程，按内置题库预选并自动提交习题答案，等待平台判分。
-- `中国式现代化的理论与实践-雨课堂脚本与题库/中国式现代化的理论与实践-校订习题与参考答案.md`：10 套、369 题的校订题库及答案依据。答案并非平台官方评分答案，文中标有待核题目。
+- `自动刷视频与刷题/yuketang-video.user.js`：针对课程 `33801187`，按“未完成”列表顺序连播视频，并通过播放器菜单设置 2 倍速。
+- `自动刷视频与刷题/yuketang-homework-assist.user.js`：针对课程 `33311258`（《中国式现代化的理论与实践》），按内置题库预选并自动提交习题答案，等待平台判分。
+- `自动刷视频与刷题/中国式现代化的理论与实践-校订习题与参考答案.md`：10 套、369 题的校订题库及答案依据。答案并非平台官方评分答案，文中标有待核题目。
 - `题库导出工具/`：适用于雨课堂动态课程/习题路由的独立只读导出器，支持加密字体解码、单章和目录队列、断点续抓及 JSON 下载。默认只抓“作业”，不点击选项或提交答案。
 
-原有两个脚本没有包管理器或自动化测试，均为原生 JavaScript IIFE，`@grant none`，直接操作页面 DOM；浮层使用 Shadow DOM 隔离样式。`题库导出工具/` 有独立 `package.json`、构建产物和 Node.js 测试。
+`自动刷视频与刷题/` 下的两个脚本没有包管理器或自动化测试，均为原生 JavaScript IIFE，`@grant none`，直接操作页面 DOM；浮层使用 Shadow DOM 隔离样式。`题库导出工具/` 有独立 `package.json`、构建产物和 Node.js 测试。
 
 ## 安装与检查
 
-将两个 `.user.js` 分别安装到 Tampermonkey 等用户脚本管理器，然后在已登录的雨课堂课程页面运行。它们可以独立使用。
+将 `自动刷视频与刷题/` 下的两个 `.user.js` 分别安装到 Tampermonkey 等用户脚本管理器，然后在各自已登录的雨课堂课程页面运行。它们可以独立使用。
 
 安装 Node.js 后，可在仓库根目录做语法检查：
 
 ```powershell
-node --check "中国式现代化的理论与实践-雨课堂脚本与题库/yuketang-video.user.js"
-node --check "中国式现代化的理论与实践-雨课堂脚本与题库/yuketang-homework-assist.user.js"
+node --check "自动刷视频与刷题/yuketang-video.user.js"
+node --check "自动刷视频与刷题/yuketang-homework-assist.user.js"
 ```
 
-原有两个脚本没有 lint、构建或单元测试命令。行为验证需要在真实课程页面手动进行。习题脚本会在全部目标选项经二次回读确认后自动提交。重点覆盖：
+这两个脚本没有 lint、构建或单元测试命令。行为验证需要在真实课程页面手动进行。习题脚本会在全部目标选项经二次回读确认后自动提交。重点覆盖：
 
 - 视频：列表读取、跨页恢复、播完切下一项、暂停/弹窗、自动播放被浏览器拦截后的“继续播放”。
 - 习题：单选和多选在全部选项确认后自动提交、提交无响应时停止、判全对后翻题、答错/半对/答案待核时停止、重新开始时跳过历史已提交题，以及题序或选项变化时的保护性停止。
 
 ## 课程与路由耦合
 
-两个脚本都硬编码课程 ID `33311258`，并同时兼容带或不带 `/v2/web` 的学习空间路由。修改目标课程时，不能只改 `@match`：
+两个脚本分别硬编码课程 ID：视频为 `33801187`，习题为 `33311258`，不要假设它们始终属于同一课程。两者都兼容带或不带 `/v2/web` 的学习空间路由；视频脚本还匹配 `/v2/web/xcloud/video-student/`。修改目标课程时，不能只改 `@match`：
 
 - 视频脚本还需同步 `coursePath`、`courseUrl`、`videoPath`、`storageKey` 和 iframe 选择器中的课程 ID。
 - 习题脚本还需同步 `course`、`exercise` 两个路由正则。
@@ -45,7 +45,7 @@ node --check "中国式现代化的理论与实践-雨课堂脚本与题库/yuke
 1. 从可见的 `.unfinished-study-host` 列表筛选可打开的视频，以 `data-title-key` 作为稳定标识，忽略已完成、非视频和禁用条目。
 2. 将版本化队列保存到 `sessionStorage` 的 `yuketang-video-queue:33311258`，按 `list → opening → playing → list` 循环。会话只保留在当前标签页，结束或出错时清理。
 3. 列表页点击原始条目按钮打开视频；播放页确认 `playerPath`，从顶层及同源嵌套 iframe 中寻找唯一可见播放器。
-4. 等待元数据和站点续播位置后，每节只主动尝试一次播放，保留用户暂停状态。检测到可见题目/对话框时等待，不强行继续。
+4. 等待元数据和站点续播位置后，每节只主动尝试一次播放，保留用户暂停状态。通过 XTPlayer 的 `xt-speedbutton` 菜单设置 2 倍速，使菜单文字、播放器内部配置和 `video.playbackRate` 保持同步；识别不到菜单时只报告实际倍速，不假装设置成功。检测到可见题目/对话框时等待，不强行继续。
 5. 真正播到结尾后延迟 2.5 秒前进；列表中已消失或不可打开的后续条目会跳过。加载、跳转和路由均有超时或一致性保护。
 
 修改播放器事件逻辑时，保留 `AbortController` 的事件解绑，以及 `pageshow` 的 bfcache 恢复处理。自动播放被浏览器拒绝时应显示手动继续按钮，而不是反复调用 `play()`。
@@ -77,7 +77,7 @@ node --check "中国式现代化的理论与实践-雨课堂脚本与题库/yuke
 
 ## 只读题库导出工具
 
-`题库导出工具/` 是独立工程。安装、构建、语法检查和测试：
+`题库导出工具/` 是独立工程。在仓库根目录执行安装、构建、语法检查和全部测试：
 
 ```powershell
 cd "题库导出工具"
@@ -87,9 +87,18 @@ npm run check
 npm test
 ```
 
-最终安装 `题库导出工具/yuketang-question-exporter.user.js`。构建脚本把 `src/exporter-core.cjs`、`src/sfnt-codec.cjs`、已验证字体映射和字形指纹配置内嵌到 `yuketang-question-exporter.template.js`，浏览器运行时不依赖 Node.js。`opentype.js` 只用于离线轮廓识别。浏览器端 `sfnt-codec.cjs` 解析 TrueType cmap format 4/12，并校验除 cmap/head 外所有字体表的 SHA-256；同一字形库的新随机编码字体可自动解码，指纹或映射数量变化时必须停止并重新离线验证。
+运行单个测试文件，或按测试名称筛选：
 
-导出器按课程 ID 使用 `yuketang-question-exporter:v1:<课程ID>` 保存 `localStorage` 断点。全课程队列通过目录行的 `type + data-title-key` 建立，只点击章节打开和下一题/题号导航；不点击选项或提交。默认排除考试，遇到验证时暂停并等待人工完成，随后自动恢复；`queueMode` 必须跨核验、停止和手动继续保留，避免本章完成后不再进入下一讲。遇到未知题型、未知字体映射、题序异常或答案数量不一致时停止。
+```powershell
+node --test tests/exporter-core.test.cjs
+node --test --test-name-pattern="识别四种已支持题型" tests/exporter-core.test.cjs
+```
+
+最终安装 `题库导出工具/yuketang-question-exporter.user.js`。模板负责浏览器 UI、iframe 定位、章节/逐题队列和断点；`src/exporter-core.cjs` 是可独立测试的路由、题号、答案与文本解析核心，`src/sfnt-codec.cjs` 负责字体解析。构建脚本把这两个核心、已验证字体映射和字形指纹配置内嵌到 `yuketang-question-exporter.template.js`，生成独立用户脚本。不要只修改生成的 `.user.js`；应修改模板、核心源码或映射后重新构建。浏览器运行时不依赖 Node.js，`opentype.js` 只用于离线轮廓识别。
+
+浏览器端 `sfnt-codec.cjs` 解析 TrueType cmap format 4/12，并校验除 cmap/head 外所有字体表的 SHA-256；同一字形库的新随机编码字体可自动解码，指纹或映射数量变化时必须停止并重新离线验证。
+
+导出器按课程 ID 使用 `yuketang-question-exporter:v1:<课程ID>` 保存 `localStorage` 断点。全课程队列兼容旧版目录行的 `type + data-title-key`，以及 `tab=content` 下同源 `/pro/lms/.../studycontent` iframe 的 `.leaf-detail` 条目。新版目录必须核对图标、标题与组件 `leafData`：`leaf_type: 6` 为作业，`leaf_type: 5` 为考试，数值 `id + chapter_id` 用于生成同源习题地址并在当前标签页打开；标识缺失、标题不一致或条目锁定时停止。逐题只点击下一题/题号导航，不点击选项或提交。默认排除考试，遇到与视口相交的验证时暂停并等待人工完成，随后自动恢复；屏幕外预置核验容器不算可见验证。`queueMode` 必须跨核验、停止和手动继续保留，避免本章完成后不再进入下一讲。遇到未知题型、未知字体映射、题序异常或答案数量不一致时停止。
 
 答案必须区分三种来源：页面明确公布的 `revealed`、确认全对后回读作答的 `correct-submission`、无法获得答案的 `missing`。答错或半对内容只能保存在 `submittedAnswer`，不能写入 `correctAnswer`。未提交输入框内容也不能当作答案。
 
