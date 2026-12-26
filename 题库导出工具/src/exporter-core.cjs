@@ -6,6 +6,7 @@ const ExporterCore = (() => {
     '多选': 'multiple',
     '判断': 'judge',
     '填空': 'blank',
+    '主观': 'subjective',
   };
 
   function cleanText(value) {
@@ -20,9 +21,31 @@ const ExporterCore = (() => {
       .trim();
   }
 
+  function imageMarkdown(source, alternative, baseUrl) {
+    const value = String(source || '').trim();
+    if (!value) throw new Error('图片缺少地址，已停止。');
+    let url;
+    try { url = new URL(value, baseUrl); } catch { throw new Error('图片地址无效，已停止。'); }
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new Error('图片地址不是 HTTP(S)，已停止。');
+    const label = (cleanText(alternative) || '图片')
+      .replace(/\\/g, '\\\\')
+      .replace(/([\[\]])/g, '\\$1');
+    const href = url.href.replace(/\(/g, '%28').replace(/\)/g, '%29');
+    return `![${label}](${href})`;
+  }
+
+  function isRedundantLoadingImage(node) {
+    if (!node || node.tagName !== 'IMG') return false;
+    const source = node.currentSrc || node.getAttribute('src');
+    const next = node.nextElementSibling;
+    const nextSource = next?.tagName === 'IMG' ? next.currentSrc || next.getAttribute('src') : '';
+    return !source && /^loading_/.test(String(node.id || '')) &&
+      node.getAttribute('preview') === 'preview0' && !node.getAttribute('alt') && Boolean(nextSource);
+  }
+
   function parseHeader(value) {
     const text = cleanText(value);
-    const match = text.match(/^(\d+)\s*[.．、]?\s*(单选|多选|判断|填空)\s*题?/);
+    const match = text.match(/^(\d+)\s*[.．、]?\s*(单选|多选|判断|填空|主观)\s*题?/);
     if (!match) throw new Error(`无法识别题号或题型：${text.slice(0, 60)}`);
     return {
       order: Number(match[1]),
@@ -35,6 +58,8 @@ const ExporterCore = (() => {
   function findStem(body, type) {
     const standard = body.querySelector('.problem-body');
     if (standard) return standard;
+    const problemCommon = body.querySelector('.problem-common__body');
+    if (problemCommon) return problemCommon;
     return type === 'blank' ? body.firstElementChild : null;
   }
 
@@ -73,6 +98,8 @@ const ExporterCore = (() => {
   function revealedAnswer(type, remark) {
     if (type === 'blank') return parseBlankAnswers(remark);
     if (type === 'judge') return parseJudgeAnswer(remark) || parseChoiceAnswer(remark);
+    // 主观题没有已验证的结构化答案格式；保留原始备注，但不猜测 correctAnswer。
+    if (type === 'subjective') return null;
     return parseChoiceAnswer(remark);
   }
 
@@ -92,6 +119,11 @@ const ExporterCore = (() => {
     match = pathname.match(/^(?:\/v2\/web)?\/studentLog\/(\d+)\/?$/);
     if (match) return { page: 'list', courseId: match[1] };
     return null;
+  }
+
+  function routeMatchesCourse(pathname, courseId) {
+    const route = routeFromPath(pathname);
+    return Boolean(route && route.courseId === String(courseId));
   }
 
   function exerciseRoute(pathname) {
@@ -168,6 +200,8 @@ const ExporterCore = (() => {
     exerciseRoute,
     findStem,
     grade,
+    imageMarkdown,
+    isRedundantLoadingImage,
     parseBlankAnswers,
     parseChoiceAnswer,
     parseHeader,
@@ -175,6 +209,7 @@ const ExporterCore = (() => {
     rectIntersectsViewport,
     revealedAnswer,
     routeFromPath,
+    routeMatchesCourse,
     selectedChoiceAnswer,
     shouldResumeQueue,
     studyContentEntry,

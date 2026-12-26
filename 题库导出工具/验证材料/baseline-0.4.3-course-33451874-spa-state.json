@@ -1,0 +1,71 @@
+{
+  "observedAt": "2026-12-26T05:53:08.506Z",
+  "currentUrl": "https://www.yuketang.cn/v2/web/studentLog/33451874?university_id=2813&platform_id=3&classroom_id=33451874&content_url=&tab=content",
+  "documentInitialUrl": "https://www.yuketang.cn/v2/web/studentLog/33556364?university_id=2813&platform_id=3&classroom_id=33556364&content_url=&tab=content",
+  "navigationType": "back_forward",
+  "currentCourseStoragePresent": false,
+  "storedExporterStates": [
+    {
+      "key": "yuketang-question-exporter:v1:33556364",
+      "courseId": "33556364",
+      "queueLength": 15,
+      "chapterKeys": [
+        "90399782",
+        "90399785",
+        "90399789",
+        "90399794",
+        "90399799",
+        "90399805",
+        "90399809",
+        "90399814",
+        "90399817",
+        "90399822",
+        "90399830",
+        "90399833",
+        "90399839",
+        "90399843",
+        "90399850"
+      ],
+      "running": false,
+      "queueMode": false,
+      "activeKey": null,
+      "updatedAt": "2026-12-26T04:42:23.448Z"
+    },
+    {
+      "key": "yuketang-question-exporter:v1:33311258",
+      "courseId": "33311258",
+      "queueLength": 10,
+      "chapterKeys": [
+        "89075948",
+        "89075955",
+        "89075957",
+        "89075962",
+        "89075968",
+        "89075971",
+        "89075976",
+        "89075980",
+        "89075983",
+        "89075986"
+      ],
+      "running": false,
+      "queueMode": false,
+      "activeKey": null,
+      "updatedAt": "2026-12-24T03:31:07.875Z"
+    }
+  ],
+  "panelText": "题库只读导出器\n\n就绪：只读导出，不会提交答案。\n\n已有 15 章队列，可继续或下载。\n\n抓取目录全部作业\n下载 JSON\n清空本课程进度",
+  "visibleButtons": [
+    {
+      "text": "抓取目录全部作业",
+      "disabled": false
+    },
+    {
+      "text": "下载 JSON",
+      "disabled": false
+    },
+    {
+      "text": "清空本课程进度",
+      "disabled": false
+    }
+  ]
+}

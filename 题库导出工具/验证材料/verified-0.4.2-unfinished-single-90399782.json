@@ -1,0 +1,675 @@
+{
+  "format": "yuketang-question-bank",
+  "version": 1,
+  "courseId": "33556364",
+  "createdAt": "2026-12-26T04:01:26.138Z",
+  "exportedAt": "2026-12-26T04:21:13.677Z",
+  "sourceDirectory": null,
+  "options": {
+    "includeExams": false
+  },
+  "chapters": [
+    {
+      "key": "90399782",
+      "courseId": "33556364",
+      "exerciseId": "90399782",
+      "title": "第1讲 工程伦理概论 习题",
+      "type": "作业",
+      "status": "complete",
+      "startedAt": "2026-12-26T04:03:45.880Z",
+      "questions": [
+        {
+          "order": 1,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(1分)",
+          "stem": "把工程看成是科学技术的应用是一种对工程的认识,以下哪一种对工程的说法,与这种认识不同( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "工程是指将科学知识系统运用于结构和机器的设计、制造和使用中"
+            },
+            {
+              "letter": "B",
+              "text": "工程是将自然科学的原理应用到工农业生产部门中去而形成的各学科的总称。"
+            },
+            {
+              "letter": "C",
+              "text": "工程是一种实践性研究,研究如何利用各种科学方法使得人和物以及环境以更健康、更安全、更高效的方式相结合,从而赋能个人,促进社会的福祉。"
+            },
+            {
+              "letter": "D",
+              "text": "工程是指将科学知识应用于工农业生产过程而形成的各学科的总称,如土木工程、水利工程、冶金工程、 机电工程、化学工程等,其目的在于利用和改造自然为人类服务。"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": null,
+          "answerSource": "missing",
+          "answerNote": "未提交，页面没有正确答案。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 2,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(1分)",
+          "stem": "伦理准则在哪一个阶段强调效率( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "19世纪中后期"
+            },
+            {
+              "letter": "B",
+              "text": "20世纪上半叶"
+            },
+            {
+              "letter": "C",
+              "text": "第二次世界大战之后"
+            },
+            {
+              "letter": "D",
+              "text": "21世纪初"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": null,
+          "answerSource": "missing",
+          "answerNote": "未提交，页面没有正确答案。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 3,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(1分)",
+          "stem": "工程的概念最初主要用于指代与( )相关的设计和建造活动",
+          "options": [
+            {
+              "letter": "A",
+              "text": "科技"
+            },
+            {
+              "letter": "B",
+              "text": "军事"
+            },
+            {
+              "letter": "C",
+              "text": "水利"
+            },
+            {
+              "letter": "D",
+              "text": "建筑"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": null,
+          "answerSource": "missing",
+          "answerNote": "未提交，页面没有正确答案。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 4,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(1分)",
+          "stem": "描述伦理学主要是( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "描述现行的道德现象"
+            },
+            {
+              "letter": "B",
+              "text": "提出规范性的道德建议"
+            },
+            {
+              "letter": "C",
+              "text": "理解道德价值"
+            },
+            {
+              "letter": "D",
+              "text": "解决道德问题"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": null,
+          "answerSource": "missing",
+          "answerNote": "未提交，页面没有正确答案。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 5,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(1分)",
+          "stem": "工程师的职业伦理开始有明文规定是在哪个时期( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "18世纪初期"
+            },
+            {
+              "letter": "B",
+              "text": "19世纪中后期"
+            },
+            {
+              "letter": "C",
+              "text": "20世纪上半叶"
+            },
+            {
+              "letter": "D",
+              "text": "第二次世界大战之后"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": null,
+          "answerSource": "missing",
+          "answerNote": "未提交，页面没有正确答案。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 6,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(1分)",
+          "stem": "1913年统一成立的工程师协会的名称是( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "中华工程师协会"
+            },
+            {
+              "letter": "B",
+              "text": "中国工程师学会"
+            },
+            {
+              "letter": "C",
+              "text": "中华工程师会"
+            },
+            {
+              "letter": "D",
+              "text": "中国工程师协会"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": null,
+          "answerSource": "missing",
+          "answerNote": "未提交，页面没有正确答案。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 7,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(1分)",
+          "stem": "工程伦理的基础伦理理论包括( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "结果论"
+            },
+            {
+              "letter": "B",
+              "text": "行为论"
+            },
+            {
+              "letter": "C",
+              "text": "行动者论"
+            },
+            {
+              "letter": "D",
+              "text": "以上都是"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": null,
+          "answerSource": "missing",
+          "answerNote": "未提交，页面没有正确答案。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 8,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(1分)",
+          "stem": "威廉•戴维德•罗斯(William David Ross)批评康德(Immanuel Kant)的伦理学,提出了哪一个理论( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "互惠理论"
+            },
+            {
+              "letter": "B",
+              "text": "多元化理论"
+            },
+            {
+              "letter": "C",
+              "text": "善良意志理论"
+            },
+            {
+              "letter": "D",
+              "text": "平衡理论"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": null,
+          "answerSource": "missing",
+          "answerNote": "未提交，页面没有正确答案。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 9,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(1分)",
+          "stem": "工程伦理从工程实践活动的视角来看,是指( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "调整工程与技术、工程与社会之间关系的道德规范"
+            },
+            {
+              "letter": "B",
+              "text": "培养工程师的高尚、卓越的品格"
+            },
+            {
+              "letter": "C",
+              "text": "工程师对人类利益的关心,对绝大多数社会成员的关爱和尊重之心"
+            },
+            {
+              "letter": "D",
+              "text": "工程师在工程活动中应该时时树立维护公众权利的意识"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": null,
+          "answerSource": "missing",
+          "answerNote": "未提交，页面没有正确答案。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 10,
+          "type": "multiple",
+          "typeLabel": "多选题",
+          "score": "(2分)",
+          "stem": "工程实践过程面临的多重风险包括( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "多种技术集成后应用于自然界所带来的环境风险"
+            },
+            {
+              "letter": "B",
+              "text": "安全风险"
+            },
+            {
+              "letter": "C",
+              "text": "利用技术建造人工物的质量风险"
+            },
+            {
+              "letter": "D",
+              "text": "工程应用于社会所导致的部分群体利益冲突和受损的风险"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": null,
+          "answerSource": "missing",
+          "answerNote": "未提交，页面没有正确答案。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 11,
+          "type": "multiple",
+          "typeLabel": "多选题",
+          "score": "(2分)",
+          "stem": "以下哪些是康德的理论( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "绝对律令"
+            },
+            {
+              "letter": "B",
+              "text": "假言规范"
+            },
+            {
+              "letter": "C",
+              "text": "平等假设"
+            },
+            {
+              "letter": "D",
+              "text": "多元化理论"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": null,
+          "answerSource": "missing",
+          "answerNote": "未提交，页面没有正确答案。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 12,
+          "type": "multiple",
+          "typeLabel": "多选题",
+          "score": "(2分)",
+          "stem": "中华工程师会由哪几个学会协商决议而成( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "广东中华工程师会"
+            },
+            {
+              "letter": "B",
+              "text": "中华工学会"
+            },
+            {
+              "letter": "C",
+              "text": "中华工程师协会"
+            },
+            {
+              "letter": "D",
+              "text": "路工同人共济会"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": null,
+          "answerSource": "missing",
+          "answerNote": "未提交，页面没有正确答案。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 13,
+          "type": "multiple",
+          "typeLabel": "多选题",
+          "score": "(2分)",
+          "stem": "多元化理论包含几个层面的内容( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "中道平衡"
+            },
+            {
+              "letter": "B",
+              "text": "多元律令"
+            },
+            {
+              "letter": "C",
+              "text": "显见规范"
+            },
+            {
+              "letter": "D",
+              "text": "义务伦理"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": null,
+          "answerSource": "missing",
+          "answerNote": "未提交，页面没有正确答案。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 14,
+          "type": "multiple",
+          "typeLabel": "多选题",
+          "score": "(2分)",
+          "stem": "工程伦理的准则不包括( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "调节关系"
+            },
+            {
+              "letter": "B",
+              "text": "关爱生命"
+            },
+            {
+              "letter": "C",
+              "text": "经济发展"
+            },
+            {
+              "letter": "D",
+              "text": "安全可靠"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": null,
+          "answerSource": "missing",
+          "answerNote": "未提交，页面没有正确答案。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 15,
+          "type": "multiple",
+          "typeLabel": "多选题",
+          "score": "(2分)",
+          "stem": "一种行为如果有助于增进幸福,则为正确;如果导致了与幸福相反的东西,则为错误的。以下不是这种观点的有( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "功利论"
+            },
+            {
+              "letter": "B",
+              "text": "契约论"
+            },
+            {
+              "letter": "C",
+              "text": "义务论"
+            },
+            {
+              "letter": "D",
+              "text": "德性论"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": null,
+          "answerSource": "missing",
+          "answerNote": "未提交，页面没有正确答案。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 16,
+          "type": "multiple",
+          "typeLabel": "多选题",
+          "score": "(2分)",
+          "stem": "工程伦理主要可以从哪些角度理解( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "社会实践"
+            },
+            {
+              "letter": "B",
+              "text": "工程发展"
+            },
+            {
+              "letter": "C",
+              "text": "伦理体系建构"
+            },
+            {
+              "letter": "D",
+              "text": "职业"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": null,
+          "answerSource": "missing",
+          "answerNote": "未提交，页面没有正确答案。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 17,
+          "type": "multiple",
+          "typeLabel": "多选题",
+          "score": "(2分)",
+          "stem": "关于工程伦理及相关领域,以下说法正确的是( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "工程实践既是应用科学与技术改造物质世界的自然实践,更是改进社会生活和调节利益关系的社会实践"
+            },
+            {
+              "letter": "B",
+              "text": "伦理是处理人与人、人与社会、人与自然相互关系应遵循的行为规范"
+            },
+            {
+              "letter": "C",
+              "text": "加之标准的多元化以及现实的人类环境本身的复杂性,常常导致在具体情境之下的道德判断与抉择的两难困境"
+            },
+            {
+              "letter": "D",
+              "text": "在解决工程伦理问题时,存在统一的、普遍使用的伦理准则"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": null,
+          "answerSource": "missing",
+          "answerNote": "未提交，页面没有正确答案。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 18,
+          "type": "judge",
+          "typeLabel": "判断题",
+          "score": "(1分)",
+          "stem": "伦理推理可以为无论善恶的任何目的服务。( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "正确"
+            },
+            {
+              "letter": "B",
+              "text": "错误"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": null,
+          "answerSource": "missing",
+          "answerNote": "未提交，页面没有正确答案。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 19,
+          "type": "judge",
+          "typeLabel": "判断题",
+          "score": "(1分)",
+          "stem": "1941年,中国工程师会将《中国工程师信条规条》改为《中国工程师信条》。( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "正确"
+            },
+            {
+              "letter": "B",
+              "text": "错误"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": null,
+          "answerSource": "missing",
+          "answerNote": "未提交，页面没有正确答案。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 20,
+          "type": "judge",
+          "typeLabel": "判断题",
+          "score": "(1分)",
+          "stem": "自1909年詹天佑修筑京张铁路,中国近代工程事业逐渐摆脱列强控制走向独立自强之路,中国工程师的地位和地位大大提升。( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "正确"
+            },
+            {
+              "letter": "B",
+              "text": "错误"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": null,
+          "answerSource": "missing",
+          "answerNote": "未提交，页面没有正确答案。",
+          "allowUnordered": false,
+          "answerRemark": null
+        }
+      ],
+      "completedAt": "2026-12-26T04:19:37.142Z",
+      "summary": {
+        "chapters": 1,
+        "questions": 20,
+        "revealed": 0,
+        "correctSubmission": 0,
+        "missing": 20
+      }
+    }
+  ],
+  "summary": {
+    "chapters": 1,
+    "questions": 20,
+    "revealed": 0,
+    "correctSubmission": 0,
+    "missing": 20
+  }
+}

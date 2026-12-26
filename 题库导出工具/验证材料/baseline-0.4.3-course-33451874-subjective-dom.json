@@ -1,0 +1,29 @@
+{
+  "url": "https://www.yuketang.cn/v2/web/iframe-exercise/33451874/90568719?noLeftMenu=1&is_chapter=1&node_id=17173931",
+  "header": "44.主观题  \n    (10分)\n       ",
+  "bodyClass": "item-body",
+  "bodyChildren": [
+    {
+      "index": 0,
+      "tag": "DIV",
+      "className": "subject-answer-container",
+      "text": "胞事起拟牛顿志航述志变展证块。\n\n\n\n\n代码语言\n文档将自动保存\n添加附件\n（可上传10个附件，累计不超过1GB）"
+    }
+  ],
+  "problemBodyCount": 1,
+  "problemCommonBodyCount": 0,
+  "stemHtml": "<div data-v-14cabc75=\"\" class=\"problem-body\"><div class=\"custom_ueditor_cn_body\"><p><span class=\"xuetangx-com-encrypted-font\">胞事起</span>拟牛顿<span class=\"xuetangx-com-encrypted-font\">志航述志变展证块</span>。</p><p><br></p></div></div>",
+  "remarkCount": 0,
+  "blankInputCount": 0,
+  "blankResultCount": 0,
+  "textareaCount": 0,
+  "editorIframes": [
+    {
+      "src": "/fe/ueditor/iframe.html?uid=0",
+      "title": null
+    }
+  ],
+  "orderButtonCount": 45,
+  "currentOrderButton": "<button data-v-0ef52787=\"\" type=\"button\" data-order=\"44\" class=\"subject-item J_order active\">\n                44\n                <span data-v-0ef52787=\"\" class=\"status-container\"><!----></span></button>",
+  "actionText": null
+}

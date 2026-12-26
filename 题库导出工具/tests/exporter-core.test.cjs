@@ -12,6 +12,9 @@ test('识别目录、工作区和习题 iframe 路由', () => {
     page: 'exercise', courseId: '33556364', exerciseId: '90399782', frame: true,
   });
   assert.equal(core.routeFromPath('/other/page'), null);
+  assert.equal(core.routeMatchesCourse('/v2/web/studentLog/33451874', '33451874'), true);
+  assert.equal(core.routeMatchesCourse('/v2/web/studentLog/33556364', '33451874'), false);
+  assert.equal(core.routeMatchesCourse('/other/page', '33451874'), false);
 });
 
 test('学习内容目录使用真实 leafData 生成同源习题地址', () => {
@@ -37,18 +40,27 @@ test('核验容器必须与视口相交，屏幕外容器不算可见核验', ()
   assert.equal(core.rectIntersectsViewport({ left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 }, 1699, 888), false);
 });
 
-test('识别四种已支持题型', () => {
+test('识别五种已支持题型', () => {
   for (const [raw, order, type] of [
     ['1、单选题（1分）', 1, 'single'],
     ['2. 多选题', 2, 'multiple'],
     ['3、判断题', 3, 'judge'],
     ['4、填空题', 4, 'blank'],
+    ['44.主观题 (10分)', 44, 'subjective'],
   ]) {
     const parsed = core.parseHeader(raw);
     assert.equal(parsed.order, order);
     assert.equal(parsed.type, type);
   }
   assert.throws(() => core.parseHeader('5、论述题'), /无法识别题号或题型/);
+});
+
+test('主观题使用标准题干容器，但不把文本备注猜成答案', () => {
+  const standard = { id: 'subjective-stem' };
+  const body = { querySelector: selector => selector === '.problem-body' ? standard : null };
+  assert.equal(core.findStem(body, 'subjective'), standard);
+  assert.equal(core.revealedAnswer('subjective', '正确答案：ABC'), null);
+  assert.equal(core.revealedAnswer('subjective', '参考答案：自由作答'), null);
 });
 
 test('填空题题干不依赖可选的编辑器样式类', () => {
@@ -58,6 +70,40 @@ test('填空题题干不依赖可选的编辑器样式类', () => {
   assert.equal(core.findStem(body, 'single'), null);
   const standard = { id: 'standard' };
   assert.equal(core.findStem({ querySelector: () => standard, firstElementChild: first }, 'blank'), standard);
+});
+
+test('新版题目使用 problem-common__body 作为题干容器', () => {
+  const modern = { id: 'problem-common-body' };
+  const body = {
+    querySelector: selector => selector === '.problem-common__body' ? modern : null,
+    firstElementChild: { id: 'fallback' },
+  };
+  assert.equal(core.findStem(body, 'single'), modern);
+  assert.equal(core.findStem(body, 'blank'), modern);
+});
+
+test('图片题干和选项保留为可校验的 Markdown 图片链接', () => {
+  assert.equal(
+    core.imageMarkdown('/ue/example.png', '新的图片', 'https://www.yuketang.cn/v2/web/iframe-exercise/1/2'),
+    '![新的图片](https://www.yuketang.cn/ue/example.png)',
+  );
+  assert.equal(core.imageMarkdown('https://cdn.example.com/a(1).png', '', 'https://www.yuketang.cn'),
+    '![图片](https://cdn.example.com/a%281%29.png)');
+  assert.throws(() => core.imageMarkdown('', '图片', 'https://www.yuketang.cn'), /图片缺少地址/);
+  assert.throws(() => core.imageMarkdown('data:image/png;base64,AA==', '图片', 'https://www.yuketang.cn'), /不是 HTTP/);
+});
+
+test('只忽略紧邻真实图片的平台 loading 占位图', () => {
+  const image = ({ id = 'loading_1', src = '', alt = null, preview = 'preview0', currentSrc = src, next = null } = {}) => ({
+    tagName: 'IMG', id, currentSrc, nextElementSibling: next,
+    getAttribute: name => ({ src, alt, preview })[name],
+  });
+  const real = image({ id: 'real', src: 'https://cdn.example.com/real.png', preview: 'preview1' });
+  assert.equal(core.isRedundantLoadingImage(image({ next: real })), true);
+  assert.equal(core.isRedundantLoadingImage(image()), false);
+  assert.equal(core.isRedundantLoadingImage(image({ id: 'content', next: real })), false);
+  assert.equal(core.isRedundantLoadingImage(image({ alt: '实际内容', next: real })), false);
+  assert.equal(core.isRedundantLoadingImage(image({ next: image() })), false);
 });
 
 test('选择题答案统一为去重排序的大写字母', () => {
@@ -90,6 +136,14 @@ test('字体解码保留空白，缺字时拒绝静默输出', () => {
   const map = { '8282': '4e07', '4ee4': '4e09' };
   assert.equal(core.decodeText('节 令\n', map), '万 三\n');
   assert.throws(() => core.decodeText('未映射', map), /字体映射缺少字符/);
+});
+
+test('新版答题卡的 active 当前题状态不被误判为已提交', () => {
+  const current = {
+    querySelector: () => null,
+    classList: { contains: className => className === 'active' },
+  };
+  assert.equal(core.grade(current), 'unsubmitted');
 });
 
 test('作答内容仅在确认全对时才能作为答案回退', () => {

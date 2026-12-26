@@ -1,0 +1,62 @@
+{
+  "capturedAt": "2026-12-26T04:05:25.066Z",
+  "pageUrl": "https://www.yuketang.cn/ai-workspace/lms-graph/33556364/exercise/90399782?is_chapter=1&node_id=17152532",
+  "frameUrl": "https://www.yuketang.cn/v2/web/iframe-exercise/33556364/90399782?noLeftMenu=1&is_chapter=1&node_id=17152532",
+  "savedState": {
+    "version": 1,
+    "courseId": "33556364",
+    "createdAt": "2026-12-26T04:01:26.138Z",
+    "updatedAt": "2026-12-26T04:03:57.988Z",
+    "returnUrl": "",
+    "running": false,
+    "queueMode": false,
+    "activeKey": "90399782",
+    "options": {
+      "includeExams": false
+    },
+    "queue": [],
+    "chapters": {
+      "90399782": {
+        "key": "90399782",
+        "courseId": "33556364",
+        "exerciseId": "90399782",
+        "title": "第1讲 工程伦理概论 习题",
+        "type": "作业",
+        "status": "error",
+        "startedAt": "2026-12-26T04:03:45.880Z",
+        "questions": [],
+        "error": "第 1 题缺少题干，已停止。"
+      }
+    }
+  },
+  "actualDom": {
+    "header": "1.单选题 (1分)",
+    "stemCandidates": {
+      "oldProblemBody": 0,
+      "actualProblemCommonBody": 1
+    },
+    "optionCandidates": {
+      "oldLists": 0,
+      "actualLists": 4,
+      "oldTextSelectors": 0,
+      "actualTextSelectors": 4
+    },
+    "orderCandidates": {
+      "oldScoped": 0,
+      "actualScoped": 20,
+      "all": 20
+    },
+    "navigationCandidates": {
+      "oldAriaLabel": 0,
+      "actualTextButtons": [
+        {
+          "className": "el-button el-button--text",
+          "disabled": false,
+          "outerHTML": "<button type=\"button\" class=\"el-button el-button--text\" tabindex=\"-1\" data-risk-target=\"decoy\" data-risk-decoy-type=\"navigation\">下一题</button>"
+        }
+      ]
+    },
+    "firstOrderHtml": "<button data-v-0ef52787=\"\" type=\"button\" data-order=\"1\" class=\"subject-item J_order active\">\n                1\n                <span data-v-0ef52787=\"\" class=\"status-container\"><!----></span></button>",
+    "bodyHtml": "<!----> <!----> <div data-v-71a0482d=\"\" data-v-14cabc75=\"\" class=\"problem-common problem-component student-objective-answer homework\" data-problem-audio-scope=\"\"><section class=\"problem-common__main\"><!----> <div data-v-202fe417=\"\" class=\"problem-common__body\"><div class=\"custom_ueditor_cn_body\"><p><span class=\"xuetangx-com-encrypted-font\">一是死敏支性半够病神群资装性片转给是死群尔肾</span>,<span class=\"xuetangx-com-encrypted-font\">再何宫片转给是死群境培</span>,<span class=\"xuetangx-com-encrypted-font\">肌加转尔肾圆表</span>(&nbsp;&nbsp;)</p></div></div> <ul class=\"problem-common__options flex flex-col\"><li><label role=\"radio\" tabindex=\"0\" class=\"el-radio problem-options__radio option-item flex\"><span class=\"el-radio__input\"><span class=\"el-radio__inner\"></span><input type=\"radio\" aria-hidden=\"true\" name=\"radio0\" tabindex=\"-1\" autocomplete=\"off\" class=\"el-radio__original\" value=\"A\"></span><span class=\"el-radio__label\"><div class=\"flex space-x-12 item-wrap items-center\"><div class=\"radioInput option-item__label\">\n              A\n               <!----></div> <span class=\"option-item__text\"><div class=\"custom_ueditor_cn_body\"><p><span class=\"xuetangx-com-encrypted-font\">是死性高胞半够像肾证级室装协和假年马别群织冲</span>、<span class=\"xuetangx-com-encrypted-font\">才那年议装承</span></p></div></span></div><!----></span></label></li><li><label role=\"radio\" tabindex=\"0\" class=\"el-radio problem-options__radio option-item flex\"><span class=\"el-radio__input\"><span class=\"el-radio__inner\"></span><input type=\"radio\" aria-hidden=\"true\" name=\"radio1\" tabindex=\"-1\" autocomplete=\"off\" class=\"el-radio__original\" value=\"B\"></span><span class=\"el-radio__label\"><div class=\"flex space-x-12 item-wrap items-center\"><div class=\"radioInput option-item__label\">\n              B\n               <!----></div> <span class=\"option-item__text\"><div class=\"custom_ueditor_cn_body\"><p><span class=\"xuetangx-com-encrypted-font\">是死性胞首价半够群也球资装甲是二盘论胸散控承案脑报支群房够半群型细</span>。</p></div></span></div><!----></span></label></li><li><label role=\"radio\" tabindex=\"0\" class=\"el-radio problem-options__radio option-item flex\"><span class=\"el-radio__input\"><span class=\"el-radio__inner\"></span><input type=\"radio\" aria-hidden=\"true\" name=\"radio2\" tabindex=\"-1\" autocomplete=\"off\" class=\"el-radio__original\" value=\"C\"></span><span class=\"el-radio__label\"><div class=\"flex space-x-12 item-wrap items-center\"><div class=\"radioInput option-item__label\">\n              C\n               <!----></div> <span class=\"option-item__text\"><div class=\"custom_ueditor_cn_body\"><p><span class=\"xuetangx-com-encrypted-font\">是死性片转先接色城并</span>,<span class=\"xuetangx-com-encrypted-font\">城并期括份装房转半够哪培议又能年买再付慢滑再害等目</span>、<span class=\"xuetangx-com-encrypted-font\">害商系</span>、<span class=\"xuetangx-com-encrypted-font\">害仪换群哪面膜和责</span>,<span class=\"xuetangx-com-encrypted-font\">隔脑</span>赋<span class=\"xuetangx-com-encrypted-font\">放列能</span>,<span class=\"xuetangx-com-encrypted-font\">中越胃送群</span>福祉。</p></div></span></div><!----></span></label></li><li><label role=\"radio\" tabindex=\"0\" class=\"el-radio problem-options__radio option-item flex\"><span class=\"el-radio__input\"><span class=\"el-radio__inner\"></span><input type=\"radio\" aria-hidden=\"true\" name=\"radio3\" tabindex=\"-1\" autocomplete=\"off\" class=\"el-radio__original\" value=\"D\"></span><span class=\"el-radio__label\"><div class=\"flex space-x-12 item-wrap items-center\"><div class=\"radioInput option-item__label\">\n              D\n               <!----></div> <span class=\"option-item__text\"><div class=\"custom_ueditor_cn_body\"><p><span class=\"xuetangx-com-encrypted-font\">是死性高胞半够像肾资装协是二盘论胸当死脑报支群房够半群型细</span>,<span class=\"xuetangx-com-encrypted-font\">期需</span>木<span class=\"xuetangx-com-encrypted-font\">是死</span>、<span class=\"xuetangx-com-encrypted-font\">损份是死</span>、冶<span class=\"xuetangx-com-encrypted-font\">容是死</span>、&nbsp;<span class=\"xuetangx-com-encrypted-font\">马图是死</span>、<span class=\"xuetangx-com-encrypted-font\">问够是死融</span>,<span class=\"xuetangx-com-encrypted-font\">快红群青协份装年阻那首价众能山线仿</span>。</p></div></span></div><!----></span></label></li></ul></section> <!----> <div class=\"problem-mark-container\"><!----> <!----></div></div> <!---->"
+  }
+}

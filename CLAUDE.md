@@ -98,8 +98,10 @@ node --test --test-name-pattern="识别四种已支持题型" tests/exporter-cor
 
 浏览器端 `sfnt-codec.cjs` 解析 TrueType cmap format 4/12，并校验除 cmap/head 外所有字体表的 SHA-256；同一字形库的新随机编码字体可自动解码，指纹或映射数量变化时必须停止并重新离线验证。
 
-导出器按课程 ID 使用 `yuketang-question-exporter:v1:<课程ID>` 保存 `localStorage` 断点。全课程队列兼容旧版目录行的 `type + data-title-key`，以及 `tab=content` 下同源 `/pro/lms/.../studycontent` iframe 的 `.leaf-detail` 条目。新版目录必须核对图标、标题与组件 `leafData`：`leaf_type: 6` 为作业，`leaf_type: 5` 为考试，数值 `id + chapter_id` 用于生成同源习题地址并在当前标签页打开；标识缺失、标题不一致或条目锁定时停止。逐题只点击下一题/题号导航，不点击选项或提交。默认排除考试，遇到与视口相交的验证时暂停并等待人工完成，随后自动恢复；屏幕外预置核验容器不算可见验证。`queueMode` 必须跨核验、停止和手动继续保留，避免本章完成后不再进入下一讲。遇到未知题型、未知字体映射、题序异常或答案数量不一致时停止。
+导出器按课程 ID 使用 `yuketang-question-exporter:v1:<课程ID>` 保存 `localStorage` 断点。全课程队列兼容旧版目录行的 `type + data-title-key`，以及 `tab=content` 下同源 `/pro/lms/.../studycontent` iframe 的 `.leaf-detail` 条目。新版目录必须核对图标、标题与组件 `leafData`：`leaf_type: 6` 为作业，`leaf_type: 5` 为考试，数值 `id + chapter_id` 用于生成同源习题地址并在当前标签页打开；标识缺失、标题不一致或条目锁定时停止。逐题只点击下一题/题号导航，不点击选项或提交。默认排除考试，遇到与视口相交的验证时暂停并等待人工完成，随后自动恢复；屏幕外预置核验容器不算可见验证。`queueMode` 必须跨核验、停止和手动继续保留，避免本章完成后不再进入下一讲。无刷新切换到不同课程时必须中止原任务并禁用导出、下载和清空，提示刷新后重新初始化，不能沿用旧课程状态。遇到未知题型、未知字体映射、题序异常或答案数量不一致时停止。
 
-答案必须区分三种来源：页面明确公布的 `revealed`、确认全对后回读作答的 `correct-submission`、无法获得答案的 `missing`。答错或半对内容只能保存在 `submittedAnswer`，不能写入 `correctAnswer`。未提交输入框内容也不能当作答案。
+答案必须区分三种来源：页面明确公布的 `revealed`、确认全对后回读作答的 `correct-submission`、无法获得答案的 `missing`。答错或半对内容只能保存在 `submittedAnswer`，不能写入 `correctAnswer`。未提交输入框内容也不能当作答案。主观题只导出题干和状态，不提取未验证的富文本作答，也不把编辑器内容或得分状态推断为正确答案。
+
+题目解析同时兼容旧版 `.problem-body` / `.list-unstyled-*` 和新版 `.problem-common__body` / `.problem-common__options`；新版 `.student-answer-card` 答题卡优先用下一题号按钮翻题，旧版仍用带 `aria-label="下一题"` 的按钮。题干和选项中的 HTTP(S) 图片以 Markdown 链接保存，不内嵌图片；空题干、空选项或不支持的图片地址必须停止，不能静默丢内容。只有无替代文字的 `loading_*`、`preview="preview0"` 空图且紧邻有地址的真实后继图片时才可忽略该占位图，其他空图片仍须停止。
 
 `tab=unfinished` 目录只覆盖未完成条目；全课程导出需要用户切换到全量目录。所有 Node 测试和语法检查都不能代替登录后真实页面的单章验证。修改 DOM 解析、字体映射或队列后，应先人工抽查单章 JSON，再验证跨章导航和断点恢复。

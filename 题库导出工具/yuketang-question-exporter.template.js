@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雨课堂题库只读导出器
 // @namespace    yuketang-question-exporter
-// @version      0.4.0
+// @version      0.4.5
 // @description  只读导出当前习题或目录中的全部作业，解码加密字体并保存 JSON；不自动提交答案
 // @match        https://www.yuketang.cn/studentLog/*
 // @match        https://www.yuketang.cn/v2/web/studentLog/*
@@ -35,8 +35,8 @@
   const FONT_MAPS = /*__FONT_MAPS__*/{};
   const FONT_PROFILE = /*__FONT_PROFILE__*/null;
   const {
-    blankSubmission, cleanText, decodeText, exerciseRoute, findStem, grade, parseHeader,
-    rectIntersectsViewport, revealedAnswer, routeFromPath, selectedChoiceAnswer, shouldResumeQueue,
+    blankSubmission, cleanText, decodeText, exerciseRoute, findStem, grade, imageMarkdown, isRedundantLoadingImage, parseHeader,
+    rectIntersectsViewport, revealedAnswer, routeFromPath, routeMatchesCourse, selectedChoiceAnswer, shouldResumeQueue,
     studyContentEntry, summarize,
   } = ExporterCore;
   const initialRoute = routeFromPath(location.pathname);
@@ -51,6 +51,10 @@
   const fail = message => { throw new Error(message); };
   let controller = null;
   let state;
+
+  function initialCourseHere() {
+    return routeMatchesCourse(location.pathname, courseId);
+  }
 
   function newState() {
     return {
@@ -129,16 +133,24 @@
     if (detail) detailNode.textContent = detail;
   }
 
+  function showCourseChange() {
+    const current = routeFromPath(location.pathname);
+    setStatus('检测到跨课程或无刷新页面切换，已禁用导出操作。',
+      `脚本属于课程 ${courseId}，当前课程为 ${current?.courseId || '未知'}。请刷新页面后再使用，避免读写旧课程进度。`);
+  }
+
   function refresh() {
     const page = routeFromPath(location.pathname) || initialRoute;
+    const sameCourse = initialCourseHere();
     currentButton.hidden = page.page !== 'exercise';
     allButton.hidden = page.page !== 'list';
     examRow.hidden = page.page !== 'list' || Boolean(state?.queue?.length);
     stopButton.hidden = !controller && !state?.running;
-    currentButton.disabled = !state || Boolean(controller);
-    allButton.disabled = !state || Boolean(controller);
-    downloadButton.disabled = !state || !Object.keys(state.chapters).length;
-    clearButton.disabled = !state || Boolean(controller);
+    currentButton.disabled = !sameCourse || !state || Boolean(controller);
+    allButton.disabled = !sameCourse || !state || Boolean(controller);
+    downloadButton.disabled = !sameCourse || !state || !Object.keys(state.chapters).length;
+    clearButton.disabled = !sameCourse || !state || Boolean(controller);
+    examCheckbox.disabled = !sameCourse || !state || Boolean(controller);
     if (state) {
       examCheckbox.checked = Boolean(state.options?.includeExams);
       const active = state.activeKey && state.chapters[state.activeKey];
@@ -316,6 +328,10 @@
         return ` [填空${blankIndex}] `;
       }
       const tag = node.tagName;
+      if (tag === 'IMG') {
+        if (isRedundantLoadingImage(node)) return '';
+        return ` ${imageMarkdown(node.currentSrc || node.getAttribute('src'), node.getAttribute('alt'), node.ownerDocument.location.href)} `;
+      }
       if (tag === 'BR') return '\n';
       if (tag === 'INPUT' || tag === 'TEXTAREA') return ' ';
       const isEncrypted = encrypted || node.classList.contains('xuetangx-com-encrypted-font') ||
@@ -345,20 +361,25 @@
     }
     const headerElement = box.querySelector('.item-type');
     const header = parseHeader(headerElement?.textContent || '');
+    const choiceQuestion = ['single', 'multiple', 'judge'].includes(header.type);
     const body = box.querySelector('.item-body') || box;
     const stemElement = findStem(body, header.type);
     if (!stemElement) fail(`第 ${header.order} 题缺少题干，已停止。`);
     const stem = decodedText(stemElement, context, header.type === 'blank');
+    if (!stem) fail(`第 ${header.order} 题题干内容为空，已停止。`);
     const remarkElement = [...box.querySelectorAll('.problem-remark')].find(visible);
     const remark = remarkElement ? decodedText(remarkElement, context) : '';
-    const orderButton = context.doc.querySelector(`.problems-aside .J_order[data-order="${header.order}"]`);
+    const orderButton = orderButtons(context.doc)[header.order - 1];
     let submissionStatus = grade(orderButton);
     if (!orderButton) {
       const action = cleanText(box.querySelector('.student-action-button .text')?.textContent || '');
       submissionStatus = remark || /已提交|已批改/.test(action) ? 'submitted' : 'unsubmitted';
     }
 
-    const rows = [...body.querySelectorAll('ul:is(.list-unstyled-radio,.list-unstyled-checkbox) > li')];
+    const legacyRows = [...body.querySelectorAll('ul:is(.list-unstyled-radio,.list-unstyled-checkbox) > li')];
+    const problemCommonRows = [...body.querySelectorAll('ul.problem-common__options > li')];
+    if (legacyRows.length && problemCommonRows.length) fail(`第 ${header.order} 题同时存在多套选项，已停止。`);
+    const rows = legacyRows.length ? legacyRows : problemCommonRows;
     const choices = rows.map(row => {
       const input = row.querySelector('input[type=radio],input[type=checkbox]');
       if (!input) fail(`第 ${header.order} 题存在无法识别的选项，已停止。`);
@@ -373,13 +394,14 @@
         if (!/^[A-Z]$/i.test(letter || '')) letter = letterText;
         letter = String(letter || '').toUpperCase();
         if (!/^[A-Z]$/.test(letter)) fail(`第 ${header.order} 题选项字母无法识别，已停止。`);
-        const textElement = row.querySelector('.radioText,.checkboxText');
-        if (!textElement) fail(`第 ${header.order} 题选项 ${letter} 缺少文字，已停止。`);
+        const textElement = row.querySelector('.radioText,.checkboxText,.option-item__text');
+        if (!textElement) fail(`第 ${header.order} 题选项 ${letter} 缺少内容容器，已停止。`);
         text = decodedText(textElement, context);
       }
+      if (!text) fail(`第 ${header.order} 题选项 ${letter} 内容为空，已停止。`);
       return { letter, text, selected: selected(input) };
     });
-    if (header.type !== 'blank' && !choices.length) fail(`第 ${header.order} 题没有读取到选项，已停止。`);
+    if (choiceQuestion && !choices.length) fail(`第 ${header.order} 题没有读取到选项，已停止。`);
 
     const blankInputs = [...body.querySelectorAll('input.blank-item-dynamic[placeholder="输入答案"]')];
     const blankResults = [...body.querySelectorAll('span.blank-item-dynamic')];
@@ -387,13 +409,16 @@
     const blankValues = blankResults.map(element => decodedText(element, context));
     let submittedAnswer = null;
     if (submissionStatus !== 'unsubmitted') {
-      submittedAnswer = header.type === 'blank' ? blankSubmission(blankValues) : selectedChoiceAnswer(choices);
+      if (header.type === 'blank') submittedAnswer = blankSubmission(blankValues);
+      else if (choiceQuestion) submittedAnswer = selectedChoiceAnswer(choices);
+      // 主观题编辑器可能有未验证的自动保存内容，不将其读取为已提交作答。
     }
 
     let correctAnswer = revealedAnswer(header.type, remark);
     let answerSource = correctAnswer ? 'revealed' : 'missing';
     if (!correctAnswer && submissionStatus === 'correct') {
-      correctAnswer = header.type === 'blank' ? blankSubmission(blankValues) : selectedChoiceAnswer(choices);
+      if (header.type === 'blank') correctAnswer = blankSubmission(blankValues);
+      else if (choiceQuestion) correctAnswer = selectedChoiceAnswer(choices);
       if (correctAnswer) answerSource = 'correct-submission';
     }
     if (typeof correctAnswer === 'string') {
@@ -410,6 +435,7 @@
     let answerNote = '';
     if (answerSource === 'missing') {
       if (submissionStatus === 'unsubmitted') answerNote = '未提交，页面没有正确答案。';
+      else if (header.type === 'subjective') answerNote = '未提取主观题作答内容，也未将编辑器内容或得分状态作为正确答案。';
       else if (submissionStatus === 'wrong' || submissionStatus === 'half') answerNote = '页面未公布正确答案；未将答错或半对内容作为答案。';
       else answerNote = '不能确认本题全对，且页面未显示正确答案。';
     }
@@ -419,7 +445,7 @@
       typeLabel: header.typeLabel,
       score: cleanText(headerElement.querySelector('span')?.textContent || '') || null,
       stem,
-      options: header.type === 'blank' ? [] : choices.map(({ letter, text }) => ({ letter, text })),
+      options: choiceQuestion ? choices.map(({ letter, text }) => ({ letter, text })) : [],
       blankCount: header.type === 'blank' ? blankControls.length : 0,
       submissionStatus,
       submittedAnswer,
@@ -464,7 +490,7 @@
   }
 
   function orderButtons(doc) {
-    const buttons = [...doc.querySelectorAll('.problems-aside .J_order[data-order]')];
+    const buttons = [...doc.querySelectorAll('.problems-aside .J_order[data-order], .student-answer-card .J_order[data-order]')];
     if (buttons.some((button, index) => Number(button.dataset.order) !== index + 1)) {
       fail('题号按钮不连续，已停止。');
     }
@@ -473,6 +499,9 @@
 
   function nextControl(doc, order) {
     const buttons = orderButtons(doc);
+    const direct = buttons[order];
+    // 新版答题卡的题号按钮可直接翻题，不需要查找同名的底部导航控件。
+    if (direct?.closest('.student-answer-card')) return { button: direct };
     const next = [...doc.querySelectorAll('button[aria-label="下一题"]')].filter(visible);
     if (next.length > 1) fail('页面存在多个“下一题”按钮，已停止。');
     const disabled = next[0] && (next[0].disabled || next[0].getAttribute('aria-disabled') === 'true');
@@ -717,6 +746,11 @@
   }
 
   async function execute(task) {
+    if (!initialCourseHere()) {
+      showCourseChange();
+      refresh();
+      return;
+    }
     if (controller || !state) return;
     controller = new AbortController();
     refresh();
@@ -734,7 +768,7 @@
       }
     } catch (error) {
       if (error.name === 'AbortError') {
-        setStatus('已停止，进度已保留。', '可从当前题或目录继续。');
+        if (initialCourseHere()) setStatus('已停止，进度已保留。', '可从当前题或目录继续。');
       } else {
         state.running = false;
         if (state.activeKey && state.chapters[state.activeKey]) {
@@ -773,6 +807,11 @@
   });
 
   downloadButton.addEventListener('click', () => {
+    if (!initialCourseHere()) {
+      showCourseChange();
+      refresh();
+      return;
+    }
     if (!state) return;
     const position = new Map(state.queue.map((item, index) => [item.key, index]));
     const chapters = Object.values(state.chapters).sort((left, right) =>
@@ -801,6 +840,11 @@
   });
 
   clearButton.addEventListener('click', () => {
+    if (!initialCourseHere()) {
+      showCourseChange();
+      refresh();
+      return;
+    }
     if (!state || controller) return;
     if (!window.confirm('确定清空本课程的导出队列、断点和已抓取题目吗？已下载的 JSON 不受影响。')) return;
     localStorage.removeItem(storageKey);
@@ -810,11 +854,26 @@
   });
 
   let displayedPath = location.pathname;
+  let courseChangeShown = false;
   setInterval(() => {
-    if (displayedPath !== location.pathname) {
-      displayedPath = location.pathname;
-      refresh();
+    if (displayedPath === location.pathname) return;
+    displayedPath = location.pathname;
+    const sameCourse = initialCourseHere();
+    if (!sameCourse) {
+      if (state?.running) {
+        state.running = false;
+        try { save(); } catch (error) { console.error('[雨课堂题库导出器] 跨课程停止时保存失败', error); }
+      }
+      controller?.abort();
+      showCourseChange();
+      courseChangeShown = true;
+    } else if (courseChangeShown) {
+      courseChangeShown = false;
+      setStatus('已返回原课程，可继续操作。', state?.queue?.length
+        ? `已有 ${state.queue.length} 章队列，可继续或下载。`
+        : '建议先导出当前一章，检查 JSON 后再运行全课程队列。');
     }
+    refresh();
   }, 500);
 
   try {
