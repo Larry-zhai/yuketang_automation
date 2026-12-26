@@ -1,0 +1,14 @@
+{
+  "name": "yuketang-automation",
+  "private": true,
+  "description": "雨课堂视频连播、习题助手和只读题库导出用户脚本",
+  "workspaces": [
+    "packages/question-exporter"
+  ],
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "check": "node scripts/check.cjs && npm run check --workspace=yuketang-question-exporter",
+    "test": "npm test --workspace=yuketang-question-exporter",
+    "test:core": "node --test packages/question-exporter/tests/exporter-core.test.cjs"
+  }
+}

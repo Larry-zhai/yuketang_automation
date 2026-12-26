@@ -6,10 +6,10 @@
 
 ## 直接使用
 
-浏览器使用不需要安装 Node.js。安装生成的：
+浏览器使用不需要安装 Node.js。安装仓库根目录构建好的：
 
 ```text
-yuketang-question-exporter.user.js
+dist/yuketang-question-exporter.user.js
 ```
 
 将它添加到 Tampermonkey，确认浏览器已允许该扩展运行用户脚本。导出时最好暂停其他会操作同一习题页面的答题脚本。
@@ -108,15 +108,16 @@ yuketang-question-exporter:v1:<课程ID>
 
 只有修改源码或重新生成字体映射时才需要 Node.js。
 
+在**仓库根目录**执行：
+
 ```powershell
-cd "题库导出工具"
 npm ci
 npm run build
 npm run check
 npm test
 ```
 
-`npm run build` 将 `src/exporter-core.cjs`、`src/sfnt-codec.cjs`、已验证的 `font-maps/exam_font_*.json` 和自动字形指纹配置内嵌进模板，生成独立用户脚本。浏览器运行时不需要 `opentype.js`、网络字体分析服务或其他模块。自动识别新字体时只下载页面已经使用的公开字体文件，不发送账号凭据。
+`npm run build` 将 `src/exporter-core.cjs`、`src/sfnt-codec.cjs`、已验证的 `resources/font-maps/exam_font_*.json` 和自动字形指纹配置内嵌进 `src/template.js`，在根目录 `dist/` 生成独立用户脚本。浏览器运行时不需要 `opentype.js`、网络字体分析服务或其他模块。自动识别新字体时只下载页面已经使用的公开字体文件，不发送账号凭据。
 
 普通单元测试不依赖真实字体。若本机保留加密字体和参考字体，可同时运行真实字体集成测试：
 
@@ -139,10 +140,11 @@ npm test
 
 指纹不同、字体下载失败、字符指向未知字形或映射数量变化时仍会停止。这表示字形库可能真的变了，需要重新做离线轮廓验证，不能强行套用旧配置。
 
-自动字形配置的生成命令为：
+自动字形配置的生成命令如下。字体工具命令在本包目录执行：
 
 ```powershell
-node tools/build-font-profile.cjs "font-maps\glyph-profile-source-han-2.004.json" "<字体1.ttf>" "<字体1.report.json>" "[字体2.ttf]" "[字体2.report.json]"
+cd "packages/question-exporter"
+node tools/build-font-profile.cjs "resources\font-maps\glyph-profile-source-han-2.004.json" "<字体1.ttf>" "<字体1.report.json>" "[字体2.ttf]" "[字体2.report.json]"
 ```
 
 可追加多组字体和报告。生成器会交叉验证所有字体的指纹、字形索引及自动映射，只有全部一致才输出配置。
@@ -162,7 +164,8 @@ https://fe-static-yuketang.yuketang.cn/fe_font/product/exam_font_90fd3dccda9f441
 参考字体是 **Source Han Sans SC 2.004 ExtraLight**。版本不一致可能产生误匹配，因此生成器会比较字形轮廓，差异过大时默认拒绝输出。
 
 ```powershell
-node tools/decode-font.cjs "<加密字体.ttf>" "<参考字体.otf>" "font-maps\新字体.json" "<完整字体URL>"
+cd "packages/question-exporter"
+node tools/decode-font.cjs "<加密字体.ttf>" "<参考字体.otf>" "resources\font-maps\新字体.json" "<完整字体URL>"
 npm run build
 npm run check
 npm test
@@ -172,14 +175,15 @@ npm test
 
 ## 文件
 
-- `yuketang-question-exporter.template.js`：浏览器 UI、iframe 定位、逐题队列、断点与下载。
+- `src/template.js`：浏览器 UI、iframe 定位、逐题队列、断点与下载。
 - `src/exporter-core.cjs`：可独立测试的路由、题号、答案和文本解析函数。
 - `src/sfnt-codec.cjs`：浏览器端 TrueType cmap 解析及字形库 SHA-256 指纹校验。
 - `tools/decode-font.cjs`：Node.js 字体映射生成器。
 - `tools/build-font-profile.cjs`：交叉验证动态字体并生成自动字形配置。
 - `tools/build-exporter.cjs`：将核心代码和映射打包成单个用户脚本。
-- `font-maps/`：已验证映射及生成报告。
+- `resources/font-maps/`：已验证映射及生成报告。
 - `tests/`：Node.js 内置测试运行器测试。
+- `../../dist/yuketang-question-exporter.user.js`：统一构建后的最终安装文件。
 - `exports/`：可供手动保存导出结果的目录；浏览器下载默认仍由浏览器管理。
 
 静态检查和单元测试不能证明真实网页交互已验证。首次使用务必先导出单章，并人工抽查题干、选项、答案来源和缺失答案数量，再运行全课程队列。

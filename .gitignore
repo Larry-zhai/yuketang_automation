@@ -1,0 +1,9 @@
+node_modules/
+exports/
+coverage/
+.playwright-mcp/
+.claude/settings.local.json
+*.har
+*.log
+.DS_Store
+Thumbs.db

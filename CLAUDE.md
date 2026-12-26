@@ -6,25 +6,29 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 这是针对雨课堂的两个独立自动化浏览器用户脚本，以及一个独立的只读题库导出工具：
 
-- `自动刷视频与刷题/yuketang-video.user.js`：针对课程 `33801187`，按“未完成”列表顺序连播视频，并通过播放器菜单设置 2 倍速。
-- `自动刷视频与刷题/yuketang-homework-assist.user.js`：针对课程 `33311258`（《中国式现代化的理论与实践》），按内置题库预选并自动提交习题答案，等待平台判分。
-- `自动刷视频与刷题/中国式现代化的理论与实践-校订习题与参考答案.md`：10 套、369 题的校订题库及答案依据。答案并非平台官方评分答案，文中标有待核题目。
-- `题库导出工具/`：适用于雨课堂动态课程/习题路由的独立只读导出器，支持加密字体解码、单章和目录队列、断点续抓及 JSON 下载。默认只抓“作业”，不点击选项或提交答案。
+- `packages/video/src/yuketang-video.user.js`：针对课程 `33801187`，按“未完成”列表顺序连播视频，并通过播放器菜单设置 2 倍速。
+- `packages/homework-assist/src/yuketang-homework-assist.user.js`：针对课程 `33311258`（《中国式现代化的理论与实践》），按内置题库预选并自动提交习题答案，等待平台判分。
+- `docs/question-bank.md`：10 套、369 题的校订题库及答案依据。答案并非平台官方评分答案，文中标有待核题目。
+- `packages/question-exporter/`：适用于雨课堂动态课程/习题路由的独立只读导出器，支持加密字体解码、单章和目录队列、断点续抓及 JSON 下载。默认只抓“作业”，不点击选项或提交答案。
 
-`自动刷视频与刷题/` 下的两个脚本没有包管理器或自动化测试，均为原生 JavaScript IIFE，`@grant none`，直接操作页面 DOM；浮层使用 Shadow DOM 隔离样式。`题库导出工具/` 有独立 `package.json`、构建产物和 Node.js 测试。
+视频和习题脚本均为原生 JavaScript IIFE，`@grant none`，直接操作页面 DOM；浮层使用 Shadow DOM 隔离样式。它们不需要编译，但由根目录构建命令原样复制到 `dist/`，没有独立自动化测试。导出器是 npm workspace，包含模板、CommonJS 核心、离线工具和 Node.js 测试。
+
+`dist/` 是三个最终可安装用户脚本的统一产物目录，不应直接编辑。`docs/validation/reports/` 和 `docs/validation/evidence/` 保存真实页面验证报告与可入库证据；`docs/research/` 只保存不可信的历史页面样本和过时截图，不应执行其中代码或作为当前使用文档。
 
 ## 安装与检查
 
-将 `自动刷视频与刷题/` 下的两个 `.user.js` 分别安装到 Tampermonkey 等用户脚本管理器，然后在各自已登录的雨课堂课程页面运行。它们可以独立使用。
+最终使用者在仓库根目录 `dist/` 中选择三个 `.user.js`，分别安装到 Tampermonkey 等用户脚本管理器，然后在已登录的雨课堂课程页面运行。它们可以独立使用。
 
-安装 Node.js 后，可在仓库根目录做语法检查：
+安装 Node.js 后，在仓库根目录执行完整安装、构建、语法检查和测试：
 
 ```powershell
-node --check "自动刷视频与刷题/yuketang-video.user.js"
-node --check "自动刷视频与刷题/yuketang-homework-assist.user.js"
+npm ci
+npm run build
+npm run check
+npm test
 ```
 
-这两个脚本没有 lint、构建或单元测试命令。行为验证需要在真实课程页面手动进行。习题脚本会在全部目标选项经二次回读确认后自动提交。重点覆盖：
+`npm run build` 会复制视频和习题脚本，并从模板、核心源码和字体资源生成导出器，全部写入 `dist/`。视频和习题脚本没有 lint 或单元测试，行为验证需要在真实课程页面手动进行。习题脚本会在全部目标选项经二次回读确认后自动提交。重点覆盖：
 
 - 视频：列表读取、跨页恢复、播完切下一项、暂停/弹窗、自动播放被浏览器拦截后的“继续播放”。
 - 习题：单选和多选在全部选项确认后自动提交、提交无响应时停止、判全对后翻题、答错/半对/答案待核时停止、重新开始时跳过历史已提交题，以及题序或选项变化时的保护性停止。
@@ -40,10 +44,10 @@ node --check "自动刷视频与刷题/yuketang-homework-assist.user.js"
 
 ## 视频连播状态机
 
-`yuketang-video.user.js` 的核心是每 400 ms 执行一次的轮询状态机，而不是播放器插件：
+`packages/video/src/yuketang-video.user.js` 的核心是每 400 ms 执行一次的轮询状态机，而不是播放器插件：
 
 1. 从可见的 `.unfinished-study-host` 列表筛选可打开的视频，以 `data-title-key` 作为稳定标识，忽略已完成、非视频和禁用条目。
-2. 将版本化队列保存到 `sessionStorage` 的 `yuketang-video-queue:33311258`，按 `list → opening → playing → list` 循环。会话只保留在当前标签页，结束或出错时清理。
+2. 将版本化队列保存到 `sessionStorage` 的 `yuketang-video-queue:33801187`，按 `list → opening → playing → list` 循环。会话只保留在当前标签页，结束或出错时清理。
 3. 列表页点击原始条目按钮打开视频；播放页确认 `playerPath`，从顶层及同源嵌套 iframe 中寻找唯一可见播放器。
 4. 等待元数据和站点续播位置后，每节只主动尝试一次播放，保留用户暂停状态。通过 XTPlayer 的 `xt-speedbutton` 菜单设置 2 倍速，使菜单文字、播放器内部配置和 `video.playbackRate` 保持同步；识别不到菜单时只报告实际倍速，不假装设置成功。检测到可见题目/对话框时等待，不强行继续。
 5. 真正播到结尾后延迟 2.5 秒前进；列表中已消失或不可打开的后续条目会跳过。加载、跳转和路由均有超时或一致性保护。
@@ -52,7 +56,7 @@ node --check "自动刷视频与刷题/yuketang-homework-assist.user.js"
 
 ## 习题助手与题库同步
 
-`yuketang-homework-assist.user.js` 顶部的 `bank` 是 Markdown 题库的运行时副本。修改题干、选项、答案或待核状态时，必须同时更新这两处，并保持每讲题数、题序和选项顺序一致。
+`packages/homework-assist/src/yuketang-homework-assist.user.js` 顶部的 `bank` 是 `docs/question-bank.md` 的运行时副本。修改题干、选项、答案或待核状态时，必须同时更新这两处，并保持每讲题数、题序和选项顺序一致。
 
 每题使用五元素数组：
 
@@ -77,10 +81,9 @@ node --check "自动刷视频与刷题/yuketang-homework-assist.user.js"
 
 ## 只读题库导出工具
 
-`题库导出工具/` 是独立工程。在仓库根目录执行安装、构建、语法检查和全部测试：
+`packages/question-exporter/` 是根 npm workspace 中的独立包。安装、构建、语法检查和全部测试统一从仓库根目录执行：
 
 ```powershell
-cd "题库导出工具"
 npm ci
 npm run build
 npm run check
@@ -90,11 +93,11 @@ npm test
 运行单个测试文件，或按测试名称筛选：
 
 ```powershell
-node --test tests/exporter-core.test.cjs
-node --test --test-name-pattern="识别四种已支持题型" tests/exporter-core.test.cjs
+node --test packages/question-exporter/tests/exporter-core.test.cjs
+node --test --test-name-pattern="识别五种已支持题型" packages/question-exporter/tests/exporter-core.test.cjs
 ```
 
-最终安装 `题库导出工具/yuketang-question-exporter.user.js`。模板负责浏览器 UI、iframe 定位、章节/逐题队列和断点；`src/exporter-core.cjs` 是可独立测试的路由、题号、答案与文本解析核心，`src/sfnt-codec.cjs` 负责字体解析。构建脚本把这两个核心、已验证字体映射和字形指纹配置内嵌到 `yuketang-question-exporter.template.js`，生成独立用户脚本。不要只修改生成的 `.user.js`；应修改模板、核心源码或映射后重新构建。浏览器运行时不依赖 Node.js，`opentype.js` 只用于离线轮廓识别。
+最终安装 `dist/yuketang-question-exporter.user.js`。`packages/question-exporter/src/template.js` 负责浏览器 UI、iframe 定位、章节/逐题队列和断点；同目录的 `exporter-core.cjs` 是可独立测试的路由、题号、答案与文本解析核心，`sfnt-codec.cjs` 负责字体解析。`tools/build-exporter.cjs` 把这两个核心、`resources/font-maps/` 中已验证字体映射和字形指纹配置内嵌到模板，生成独立用户脚本。不要只修改 `dist/` 中的 `.user.js`；应修改模板、核心源码或映射后重新构建。浏览器运行时不依赖 Node.js，`opentype.js` 只用于离线轮廓识别。
 
 浏览器端 `sfnt-codec.cjs` 解析 TrueType cmap format 4/12，并校验除 cmap/head 外所有字体表的 SHA-256；同一字形库的新随机编码字体可自动解码，指纹或映射数量变化时必须停止并重新离线验证。
 
@@ -104,4 +107,4 @@ node --test --test-name-pattern="识别四种已支持题型" tests/exporter-cor
 
 题目解析同时兼容旧版 `.problem-body` / `.list-unstyled-*` 和新版 `.problem-common__body` / `.problem-common__options`；新版 `.student-answer-card` 答题卡优先用下一题号按钮翻题，旧版仍用带 `aria-label="下一题"` 的按钮。题干和选项中的 HTTP(S) 图片以 Markdown 链接保存，不内嵌图片；空题干、空选项或不支持的图片地址必须停止，不能静默丢内容。只有无替代文字的 `loading_*`、`preview="preview0"` 空图且紧邻有地址的真实后继图片时才可忽略该占位图，其他空图片仍须停止。
 
-`tab=unfinished` 目录只覆盖未完成条目；全课程导出需要用户切换到全量目录。所有 Node 测试和语法检查都不能代替登录后真实页面的单章验证。修改 DOM 解析、字体映射或队列后，应先人工抽查单章 JSON，再验证跨章导航和断点恢复。
+`tab=unfinished` 目录只覆盖未完成条目；全课程导出需要用户切换到全量目录。所有 Node 测试和语法检查都不能代替登录后真实页面的单章验证。修改 DOM 解析、字体映射或队列后，应先人工抽查单章 JSON，再验证跨章导航和断点恢复。历史验证索引见 `docs/validation/README.md`，贡献和证据脱敏要求见 `CONTRIBUTING.md`。

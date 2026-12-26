@@ -1,8 +1,10 @@
 const fs = require('fs');
 const path = require('path');
 
-function buildExporter(root = path.resolve(__dirname, '..')) {
-  const mapDirectory = path.join(root, 'font-maps');
+const packageRoot = path.resolve(__dirname, '..');
+
+function buildExporter(root = path.resolve(packageRoot, '../..')) {
+  const mapDirectory = path.join(packageRoot, 'resources', 'font-maps');
   const maps = {};
   const files = fs.readdirSync(mapDirectory)
     .filter(file => file.startsWith('exam_font_') && file.endsWith('.json') && !file.endsWith('.report.json'))
@@ -15,11 +17,11 @@ function buildExporter(root = path.resolve(__dirname, '..')) {
     if (maps[value.fontUrl]) throw new Error(`重复字体 URL：${value.fontUrl}`);
     maps[value.fontUrl] = value.mapping;
   }
-  const templatePath = path.join(root, 'yuketang-question-exporter.template.js');
+  const templatePath = path.join(packageRoot, 'src', 'template.js');
   const template = fs.readFileSync(templatePath, 'utf8');
-  const corePath = path.join(root, 'src', 'exporter-core.cjs');
+  const corePath = path.join(packageRoot, 'src', 'exporter-core.cjs');
   const core = fs.readFileSync(corePath, 'utf8');
-  const fontCodec = fs.readFileSync(path.join(root, 'src', 'sfnt-codec.cjs'), 'utf8');
+  const fontCodec = fs.readFileSync(path.join(packageRoot, 'src', 'sfnt-codec.cjs'), 'utf8');
   const profile = JSON.parse(fs.readFileSync(path.join(mapDirectory, 'glyph-profile-source-han-2.004.json'), 'utf8'));
   if (profile.format !== 'yuketang-sfnt-glyph-profile' || !/^[a-f0-9]{64}$/.test(profile.fingerprint) || !profile.glyphs) {
     throw new Error('自动字体指纹配置无效。');
@@ -36,7 +38,9 @@ function buildExporter(root = path.resolve(__dirname, '..')) {
     .replace(fontCodecMarker, () => fontCodec)
     .replace(mapMarker, () => JSON.stringify(maps))
     .replace(profileMarker, () => JSON.stringify(profile));
-  const outputPath = path.join(root, 'yuketang-question-exporter.user.js');
+  const outputDirectory = path.join(root, 'dist');
+  fs.mkdirSync(outputDirectory, { recursive: true });
+  const outputPath = path.join(outputDirectory, 'yuketang-question-exporter.user.js');
   fs.writeFileSync(outputPath, output);
   return { outputPath, fontCount: files.length };
 }
