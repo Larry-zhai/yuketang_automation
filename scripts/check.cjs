@@ -5,6 +5,7 @@ const root = path.resolve(__dirname, '..');
 const files = [
   'packages/video/src/yuketang-video.user.js',
   'packages/homework-assist/src/yuketang-homework-assist.user.js',
+  'packages/homework-assist/tools/json-to-bank.cjs',
   'dist/yuketang-video.user.js',
   'dist/yuketang-homework-assist.user.js',
   'scripts/build.cjs',

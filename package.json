@@ -7,8 +7,9 @@
   ],
   "scripts": {
     "build": "node scripts/build.cjs",
+    "build:bank": "node packages/homework-assist/tools/json-to-bank.cjs",
     "check": "node scripts/check.cjs && npm run check --workspace=yuketang-question-exporter",
-    "test": "npm test --workspace=yuketang-question-exporter",
+    "test": "node --test \"packages/homework-assist/tests/*.test.cjs\" && npm test --workspace=yuketang-question-exporter",
     "test:core": "node --test packages/question-exporter/tests/exporter-core.test.cjs"
   }
 }

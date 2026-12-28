@@ -35,7 +35,9 @@
 │   ├── video/
 │   │   └── src/                      # 视频连播原始用户脚本
 │   ├── homework-assist/
-│   │   └── src/                      # 习题助手及内嵌题库
+│   │   ├── src/                      # 习题助手及内嵌题库
+│   │   ├── tools/                    # JSON 转 bank 工具
+│   │   └── tests/                    # 转换器自动化测试
 │   └── question-exporter/
 │       ├── src/                      # 浏览器模板、解析核心、字体解码器
 │       ├── tools/                    # 构建和离线字体分析工具
@@ -68,13 +70,20 @@ npm test
 
 - `npm run build`：复制两个独立脚本，并从模板、解析核心和字体资源生成导出器，全部输出到 `dist/`。
 - `npm run check`：检查源码、构建工具和最终脚本的 JavaScript 语法。
-- `npm test`：运行导出器全部 Node.js 测试；缺少本机真实字体样本时，对应集成测试会明确跳过。
+- `npm test`：运行题库转换器和导出器的全部 Node.js 测试；缺少本机真实字体样本时，对应集成测试会明确跳过。
 
-单独运行解析核心测试：
+单独运行解析核心测试，或把 AI 作答 JSON 转换为习题助手的 `bank`：
 
 ```powershell
 npm run test:core
 node --test --test-name-pattern="识别五种已支持题型" packages/question-exporter/tests/exporter-core.test.cjs
+npm run build:bank -- "<AI作答版.json>" --output "<bank.js>"
 ```
 
-不要只修改 `dist/` 中的生成文件。贡献流程、题库同步要求和真实页面验证边界见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
+二次导出后再次转换，平台答案会逐题覆盖 AI 答案：
+
+```powershell
+npm run build:bank -- "<AI作答版.json>" "<二次导出版.json>" --output "<bank.js>" --force
+```
+
+不要只修改 `dist/` 中的生成文件。贡献流程、题库转换与共享要求和真实页面验证边界见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
