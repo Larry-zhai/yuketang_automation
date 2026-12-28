@@ -10,13 +10,13 @@
 | 2026-12-26 | `33556364` | 导出器 0.4.3；15 章、303 题，全部为 `missing` | [验证报告](reports/2026-12-26-course-33556364.md) |
 | 2026-12-26 | `33451874` | 导出器 0.4.5；6 章、280 题 | [验证报告](reports/2026-12-26-course-33451874.md) |
 
-课程 `33451874` 的最终完整导出为 [`verified-0.4.5-course-33451874-full.json`](evidence/verified-0.4.5-course-33451874-full.json)，SHA-256：
+课程 `33451874` 的最终完整题库归档在 [`../question-banks/33451874-人工智能安全与伦理.json`](../question-banks/33451874-人工智能安全与伦理.json)，SHA-256：
 
 ```text
 dbe4ebf80418acf44f09b0ceef80e74e898fbcccee1cdfdecd1dce43565e3aa3
 ```
 
-课程 `33556364` 的最终完整导出为 [`verified-0.4.3-unfinished-full-33556364.json`](evidence/verified-0.4.3-unfinished-full-33556364.json)，SHA-256：
+课程 `33556364` 的最终完整题库归档在 [`../question-banks/33556364-工程伦理.json`](../question-banks/33556364-工程伦理.json)，SHA-256：
 
 ```text
 f8575975fb1c0f1d225be00addd6c5bcf1326c6a72e9854e07b4f680572170ac
@@ -24,7 +24,8 @@ f8575975fb1c0f1d225be00addd6c5bcf1326c6a72e9854e07b4f680572170ac
 
 ## 证据范围
 
-- `evidence/`：基线 DOM 摘要、真实导出 JSON、跨课程保护记录和精确提交路径审计。
+- `evidence/`：基线 DOM 摘要、历史版本导出 JSON、跨课程保护记录和精确提交路径审计。
+- 最终完整题库 JSON 已单独归档到 [`../question-banks/`](../question-banks/README.md)。
 - 报告中提到的 `.playwright-mcp/` 文件属于当时本地浏览器记录，未纳入公开目录，不能视为随仓库分发的证据。
 - 自动化测试结果、监控等待超时和真实页面结论必须分别描述。
 - 当前未覆盖所有课程的站点改版、全部验证类型或所有故障注入场景；使用限制以各报告为准。

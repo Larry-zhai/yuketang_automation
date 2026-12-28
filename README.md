@@ -21,7 +21,7 @@
 - [视频连播说明](packages/video/README.md)
 - [习题助手说明](packages/homework-assist/README.md)
 - [题库导出器完整说明](packages/question-exporter/README.md)
-- [校订习题与参考答案](docs/question-bank.md)
+- [导出的结构化题库 JSON](docs/question-banks/README.md)
 - [真实页面验证记录](docs/validation/README.md)
 
 题库中的参考答案并非平台官方评分答案，标有“待核”的题目需要人工确认。首次使用导出器时，请先导出单章并人工抽查 JSON，再运行全课程队列。
@@ -43,11 +43,12 @@
 │       └── resources/font-maps/      # 已验证字体映射和字形指纹
 ├── scripts/                          # 仓库级构建与语法检查入口
 ├── docs/
+│   ├── question-banks/                 # 当前正式导出的结构化题库 JSON
 │   ├── validation/
 │   │   ├── reports/                  # 真实页面验证报告
 │   │   └── evidence/                 # 可入库的 JSON 与审计证据
 │   ├── research/                     # 历史页面样本和过时截图
-│   └── question-bank.md              # 校订题库及答案依据
+│   └── question-banks/               # 结构化题库 JSON（含校核参考）
 ├── package.json                      # npm workspace 与统一命令
 └── package-lock.json
 ```

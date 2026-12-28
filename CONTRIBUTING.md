@@ -17,9 +17,9 @@ npm run check
 npm test
 ```
 
-## 题库同步
+## 题库数据
 
-习题助手的 `bank` 是 [`docs/question-bank.md`](docs/question-bank.md) 的运行时副本。修改题干、选项、答案或待核状态时，必须同步更新两处，保持每讲题数、题序和选项顺序一致。空答案表示“待核并停止”，不是可省略的数据。
+习题助手的 `bank` 是唯一权威的运行时题库数据，直接维护在 `packages/homework-assist/src/yuketang-homework-assist.user.js` 中，不依赖外部题库文件。人工校核以 `docs/question-banks/` 下对应课程的结构化 JSON 为参考；校核结论（题干修正、答案变更、待核状态）直接更新到脚本的 `bank`。空答案表示“待核并停止”，不是可省略的数据。
 
 ## 行为边界
 
