@@ -21,6 +21,8 @@ function createHarness(source) {
     active: 1,
     route: { page: 'exercise', courseId: 'course', exerciseId: 'exercise' },
     challengePresent: false,
+    submitGuardPresent: false,
+    submitGuardDismissCalls: 0,
     onSolve: null,
     onSleep: null,
   };
@@ -31,6 +33,13 @@ function createHarness(source) {
     pageInterrupted: () => state.interrupted,
     allDocuments: () => [{}],
     findRiskChallenge: () => (state.challengePresent ? { host: { isConnected: true } } : null),
+    dismissSubmitGuard: () => {
+      if (!state.submitGuardPresent) return false;
+      state.submitGuardDismissCalls += 1;
+      state.submitGuardPresent = false;
+      state.interrupted = false;
+      return true;
+    },
     solveRiskChallenge: async challenge => {
       assert.equal(challenge.host.isConnected, true);
       const callsBefore = state.solveCalls || 0;
@@ -197,6 +206,51 @@ test('通用中断恢复使用同一运行上下文，阻断消失后继续', as
     };
     await recovery.assistWithRecovery(run);
     assert.equal(state.solveCalls, 2, '自动尝试两次失败后不得继续消耗平台核验次数');
+    assert.equal(assistCalls, 2);
+  });
+
+  await test('未提交确认弹窗由 dismissSubmitGuard 安全关闭后恢复作答', async () => {
+    const { state, context, recovery } = createHarness(source);
+    const run = createRun();
+    let assistCalls = 0;
+    context.assist = async () => {
+      assistCalls++;
+      if (assistCalls === 1) {
+        state.interrupted = true;
+        state.submitGuardPresent = true;
+        const error = new Error('页面操作被临时打断');
+        error.recoverable = true;
+        throw error;
+      }
+    };
+    await recovery.assistWithRecovery(run);
+    assert.equal(state.submitGuardDismissCalls, 1);
+    assert.equal(assistCalls, 2);
+  });
+
+  await test('瞬时中断在进入恢复函数前已消失且进度未变时也能恢复继续', async () => {
+    const { state, context, recovery } = createHarness(source);
+    const run = {
+      courseId: 'course',
+      exerciseId: 'exercise',
+      signal: {
+        throwIfAborted() {
+          if (state.now > 10000) throw new Error('恢复函数超时未返回（疑似瞬时中断恢复死循环）');
+        },
+      },
+    };
+    let assistCalls = 0;
+    context.assist = async () => {
+      assistCalls++;
+      if (assistCalls === 1) {
+        // 模拟 guard 捕获到一闪而过的遮挡，但进入 waitForRecovery 时遮挡已消失。
+        state.interrupted = false;
+        const error = new Error('页面操作被临时打断');
+        error.recoverable = true;
+        throw error;
+      }
+    };
+    await recovery.assistWithRecovery(run);
     assert.equal(assistCalls, 2);
   });
 });

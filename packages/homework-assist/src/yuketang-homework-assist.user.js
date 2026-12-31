@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雨课堂本讲习题助手
 // @namespace    yuketang-homework-assist
-// @version      2.1.0
+// @version      2.1.3
 // @description  按课程和章节匹配内嵌题库，支持单选、多选、判断和填空；主观题停止；遇到轨迹安全核验自动解题并继续
 // @match        https://www.yuketang.cn/ai-workspace/lms-graph/*/exercise/*
 // @match        https://www.yuketang.cn/v2/web/ai-workspace/lms-graph/*/exercise/*
@@ -966,6 +966,25 @@
     }
   }
 
+  // 未提交离开确认弹窗只点“先不用了”，绝不点“帮我提交”，避免把未确认草稿交上去。
+  function dismissSubmitGuard() {
+    for (const doc of allDocuments()) {
+      for (const guardEl of doc.querySelectorAll?.('.student-submit-guard') || []) {
+        const scope = guardEl.closest?.('.el-dialog__wrapper') || guardEl;
+        const rect = scope.getBoundingClientRect?.();
+        if (!rect || !rect.width || !rect.height) continue;
+        const buttons = scope.querySelectorAll?.('.rain-btn, button') || [];
+        for (const btn of buttons) {
+          if (String(btn.textContent || '').replace(/\s+/g, '') === '先不用了') {
+            btn.click();
+            return true;
+          }
+        }
+      }
+    }
+    return false;
+  }
+
   function progressSignature(run) {
     const buttons = orders(run, true);
     if (!buttons) return null;
@@ -977,7 +996,6 @@
 
   async function waitForRecovery(run) {
     let initialProgress = progressSignature(run);
-    let sawInterruption = pageInterrupted();
     let clearSince = 0;
     let autoTries = 0;
     status.textContent = '页面操作被临时打断，等待页面恢复后自动继续。';
@@ -989,7 +1007,6 @@
         fail('课程或习题已改变，已停止。');
       }
       const interrupted = pageInterrupted();
-      sawInterruption ||= interrupted;
       if (!interrupted) autoTries = 0;
       else {
         clearSince = 0;
@@ -1023,6 +1040,11 @@
         if (challenge) {
           status.textContent = '自动核验未通过，请手动完成安全核验，完成后将自动继续。';
           detail.textContent = '请在本页弹窗中手动完成轨迹核验；也可以点击“停止”结束本讲任务。';
+        } else if (dismissSubmitGuard()) {
+          status.textContent = '检测到未提交离开确认弹窗，已选择“先不用了”继续恢复。';
+          detail.textContent = '不会点击“帮我提交”；恢复后会按题库重新确认该题答案。';
+          await sleep(300);
+          continue;
         }
       }
       const progress = progressSignature(run);
@@ -1035,7 +1057,8 @@
           return;
         }
       }
-      if (!interrupted && sawInterruption) {
+      // 中断可能是在进入本函数前就消失的一闪而过遮挡：只要页面连续无阻断满 500ms 即可恢复，不能等进度变化或见过阻断才退出。
+      if (!interrupted) {
         if (!clearSince) clearSince = Date.now();
         if (Date.now() - clearSince >= 500) {
           status.textContent = '页面阻断已消失，正在恢复。';

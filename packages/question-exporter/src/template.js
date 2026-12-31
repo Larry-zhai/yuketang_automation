@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雨课堂题库只读导出器
 // @namespace    yuketang-question-exporter
-// @version      0.4.5
+// @version      0.4.6
 // @description  只读导出当前习题或目录中的全部作业，解码加密字体并保存 JSON；不自动提交答案
 // @match        https://www.yuketang.cn/studentLog/*
 // @match        https://www.yuketang.cn/v2/web/studentLog/*
@@ -427,15 +427,38 @@
     fail('无法确定是否还有下一题，已停止。');
   }
 
+  // 未提交离开确认弹窗只点“先不用了”（放弃草稿继续翻页），绝不点击带提交语义的“帮我提交”。
+  function dismissSubmitGuard() {
+    for (const doc of allDocuments()) {
+      for (const guardEl of doc.querySelectorAll('.student-submit-guard')) {
+        if (!visible(guardEl)) continue;
+        const scope = guardEl.closest('.el-dialog__wrapper') || guardEl;
+        const buttons = scope.querySelectorAll('.rain-btn, button');
+        for (const btn of buttons) {
+          if (String(btn.textContent || '').replace(/\s+/g, '') === '先不用了') {
+            btn.click();
+            return true;
+          }
+        }
+      }
+    }
+    return false;
+  }
+
   async function advanceQuestion(context, navigation, order) {
     let lastError = null;
     for (let attempt = 0; attempt < 2; attempt++) {
+      dismissSubmitGuard();
       navigation.button.click();
+      const guardTimer = setInterval(() => {
+        try { dismissSubmitGuard(); } catch { /* 忽略导航过程中的瞬时 DOM 变化 */ }
+      }, 250);
       try {
         return await waitForQuestion(context, order + 1);
       } catch (error) {
         if (error.name !== 'QuestionNavigationTimeout') throw error;
         lastError = error;
+        dismissSubmitGuard();
         const current = await waitForQuestion(context, null);
         if (current.order === order + 1) return current;
         if (current.order !== order) throw error;
@@ -445,6 +468,8 @@
         setStatus(`第 ${order} 题首次翻题未生效，将重试一次…`, '只重试题目导航，不会点击选项或提交答案。');
         console.warn(`[雨课堂题库导出器] 第 ${order} 题首次翻题未生效，将重试一次。`);
         await sleep(500);
+      } finally {
+        clearInterval(guardTimer);
       }
     }
     throw lastError;
