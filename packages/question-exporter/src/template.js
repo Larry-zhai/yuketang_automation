@@ -1,13 +1,14 @@
 // ==UserScript==
 // @name         雨课堂题库只读导出器
 // @namespace    yuketang-question-exporter
-// @version      0.4.6
-// @description  只读导出当前习题或目录中的全部作业，解码加密字体并保存 JSON；不自动提交答案
+// @version      0.4.7
+// @description  只读导出当前习题、考试整卷或目录中的全部作业，解码加密字体并保存 JSON；不自动提交答案
 // @match        https://www.yuketang.cn/studentLog/*
 // @match        https://www.yuketang.cn/v2/web/studentLog/*
 // @match        https://www.yuketang.cn/ai-workspace/lms-graph/*/exercise/*
 // @match        https://www.yuketang.cn/v2/web/ai-workspace/lms-graph/*/exercise/*
 // @match        https://www.yuketang.cn/v2/web/iframe-exercise/*/*
+// @match        https://examination.xuetangx.com/exam/*
 // @run-at       document-idle
 // @noframes
 // @grant        none
@@ -35,7 +36,8 @@
   const FONT_MAPS = /*__FONT_MAPS__*/{};
   const FONT_PROFILE = /*__FONT_PROFILE__*/null;
   const {
-    blankSubmission, cleanText, decodeText, exerciseRoute, findStem, grade, imageMarkdown, isRedundantLoadingImage, parseHeader,
+    blankSubmission, cleanText, decodeText, examMetaFromStore, exerciseRoute, findStem, grade, imageMarkdown,
+    isRedundantLoadingImage, optionLetter, parseHeader,
     rectIntersectsViewport, revealedAnswer, routeFromPath, routeMatchesCourse, selectedChoiceAnswer, shouldResumeQueue,
     studyContentEntry, summarize,
   } = ExporterCore;
@@ -45,14 +47,20 @@
     return;
   }
 
-  const courseId = initialRoute.courseId;
-  const storageKey = `yuketang-question-exporter:v1:${courseId}`;
+  const isExamPage = initialRoute.page === 'exam';
+  let courseId = initialRoute.courseId;
+  let storageKey = courseId ? `yuketang-question-exporter:v1:${courseId}` : null;
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   const fail = message => { throw new Error(message); };
   let controller = null;
   let state;
 
   function initialCourseHere() {
+    if (isExamPage) {
+      const current = routeFromPath(location.pathname);
+      return location.hostname === 'examination.xuetangx.com' &&
+        current?.page === 'exam' && current.examId === initialRoute.examId;
+    }
     return routeMatchesCourse(location.pathname, courseId);
   }
 
@@ -126,7 +134,8 @@
   const clearButton = $('[data-clear]');
   const examRow = $('[data-exam-row]');
   const examCheckbox = $('[data-exams]');
-  $('[data-course]').textContent = courseId;
+  const courseNode = $('[data-course]');
+  courseNode.textContent = courseId;
 
   function setStatus(message, detail = '') {
     statusNode.textContent = message;
@@ -142,7 +151,7 @@
   function refresh() {
     const page = routeFromPath(location.pathname) || initialRoute;
     const sameCourse = initialCourseHere();
-    currentButton.hidden = page.page !== 'exercise';
+    currentButton.hidden = page.page !== 'exercise' && page.page !== 'exam';
     allButton.hidden = page.page !== 'list';
     examRow.hidden = page.page !== 'list' || Boolean(state?.queue?.length);
     stopButton.hidden = !controller && !state?.running;
@@ -154,7 +163,8 @@
     if (state) {
       examCheckbox.checked = Boolean(state.options?.includeExams);
       const active = state.activeKey && state.chapters[state.activeKey];
-      currentButton.textContent = active && active.status !== 'complete' ? '继续当前章' : '导出当前章';
+      currentButton.textContent = page.page === 'exam' ? '导出本考试（只读）'
+        : active && active.status !== 'complete' ? '继续当前章' : '导出当前章';
       allButton.textContent = state.queue.some(item => state.chapters[item.key]?.status !== 'complete')
         ? '开始 / 继续全部章节' : '抓取目录全部作业';
     }
@@ -244,6 +254,11 @@
   function guard(context) {
     context.signal.throwIfAborted();
     checkSafety(context.signal);
+    if (context.exam) {
+      if (context.doc !== document || !initialCourseHere()) fail('考试页面地址或文档已改变，已停止。');
+      if (!context.doc.querySelector('.exam-main--content')) fail('考试试卷容器已消失，已停止。');
+      return;
+    }
     const current = locateExercise(context.exerciseId);
     if (!current || current.doc !== context.doc) fail('习题页面或 iframe 已改变，已停止。');
   }
@@ -265,11 +280,14 @@
       Boolean(row?.querySelector('.el-radio.is-checked, .el-checkbox.is-checked, .el-radio__input.is-checked, .el-checkbox__input.is-checked'));
   }
 
-  async function readQuestion(context) {
+  async function readQuestion(context, examBox = null) {
     guard(context);
-    const boxes = [...context.doc.querySelectorAll('.problem-box .container-problem .subject-item, .container-problem .subject-item')]
-      .filter(visible);
-    if (boxes.length !== 1) fail(`当前可见题目容器数量为 ${boxes.length}，应为 1，已停止。`);
+    const examMode = Boolean(context.exam);
+    if (examBox && (!examBox.isConnected || !context.doc.contains(examBox))) fail('指定考试题目容器已脱离页面，已停止。');
+    const boxes = examBox ? [examBox] : [...context.doc.querySelectorAll(examMode
+      ? '.exam-main--content .subject-item'
+      : '.problem-box .container-problem .subject-item, .container-problem .subject-item')].filter(visible);
+    if (!examBox && boxes.length !== 1) fail(`当前可见题目容器数量为 ${boxes.length}，应为 1，已停止。`);
     const box = boxes[0];
     if (!context.font.mapping && box.querySelector('.xuetangx-com-encrypted-font')) {
       context.font = await fontContext(context.doc, context.signal);
@@ -284,12 +302,7 @@
     if (!stem) fail(`第 ${header.order} 题题干内容为空，已停止。`);
     const remarkElement = [...box.querySelectorAll('.problem-remark')].find(visible);
     const remark = remarkElement ? decodedText(remarkElement, context) : '';
-    const orderButton = orderButtons(context.doc)[header.order - 1];
-    let submissionStatus = grade(orderButton);
-    if (!orderButton) {
-      const action = cleanText(box.querySelector('.student-action-button .text')?.textContent || '');
-      submissionStatus = remark || /已提交|已批改/.test(action) ? 'submitted' : 'unsubmitted';
-    }
+    const orderButton = examMode ? null : orderButtons(context.doc)[header.order - 1];
 
     const legacyRows = [...body.querySelectorAll('ul:is(.list-unstyled-radio,.list-unstyled-checkbox) > li')];
     const problemCommonRows = [...body.querySelectorAll('ul.problem-common__options > li')];
@@ -298,16 +311,14 @@
     const choices = rows.map(row => {
       const input = row.querySelector('input[type=radio],input[type=checkbox]');
       if (!input) fail(`第 ${header.order} 题存在无法识别的选项，已停止。`);
-      let letter = input.value;
+      let letter;
       let text;
       if (header.type === 'judge') {
-        letter = { true: 'A', false: 'B' }[input.value];
-        if (!letter) fail('无法确认判断题的正误选项，已停止。');
+        letter = optionLetter('judge', '', input.value);
         text = letter === 'A' ? '正确' : '错误';
       } else {
-        const letterText = row.querySelector('.radioInput,.checkboxInput')?.textContent.trim();
-        if (!/^[A-Z]$/i.test(letter || '')) letter = letterText;
-        letter = String(letter || '').toUpperCase();
+        const letterText = row.querySelector('.radioInput,.checkboxInput')?.textContent;
+        letter = optionLetter(header.type, letterText, input.value);
         if (!/^[A-Z]$/.test(letter)) fail(`第 ${header.order} 题选项字母无法识别，已停止。`);
         const textElement = row.querySelector('.radioText,.checkboxText,.option-item__text');
         if (!textElement) fail(`第 ${header.order} 题选项 ${letter} 缺少内容容器，已停止。`);
@@ -317,6 +328,22 @@
       return { letter, text, selected: selected(input) };
     });
     if (choiceQuestion && !choices.length) fail(`第 ${header.order} 题没有读取到选项，已停止。`);
+    if (examMode) {
+      choices.forEach((choice, index) => {
+        if (choice.letter !== String.fromCharCode(65 + index)) {
+          fail(`第 ${header.order} 题显示字母不连续（第 ${index + 1} 项为 ${choice.letter}），已停止。`);
+        }
+      });
+    }
+
+    let submissionStatus = grade(orderButton);
+    if (!orderButton) {
+      const action = cleanText(box.querySelector('.student-action-button .text')?.textContent || '');
+      submissionStatus = remark || /已提交|已批改/.test(action) ? 'submitted' : 'unsubmitted';
+    }
+    if (examMode) {
+      submissionStatus = context.examHasSubmit ? 'submitted' : 'unsubmitted';
+    }
 
     const blankInputs = [...body.querySelectorAll('input.blank-item-dynamic[placeholder="输入答案"]')];
     const blankResults = [...body.querySelectorAll('span.blank-item-dynamic')];
@@ -349,16 +376,19 @@
     }
     let answerNote = '';
     if (answerSource === 'missing') {
-      if (submissionStatus === 'unsubmitted') answerNote = '未提交，页面没有正确答案。';
+      if (examMode && submissionStatus === 'unsubmitted') answerNote = '考试尚未交卷，页面没有正确答案。';
+      else if (submissionStatus === 'unsubmitted') answerNote = '未提交，页面没有正确答案。';
       else if (header.type === 'subjective') answerNote = '未提取主观题作答内容，也未将编辑器内容或得分状态作为正确答案。';
       else if (submissionStatus === 'wrong' || submissionStatus === 'half') answerNote = '页面未公布正确答案；未将答错或半对内容作为答案。';
       else answerNote = '不能确认本题全对，且页面未显示正确答案。';
     }
+    const scoreText = [...headerElement.querySelectorAll('span')]
+      .map(node => cleanText(node.textContent)).find(text => /\d+\s*分/.test(text)) || null;
     const question = {
       order: header.order,
       type: header.type,
       typeLabel: header.typeLabel,
-      score: cleanText(headerElement.querySelector('span')?.textContent || '') || null,
+      score: scoreText,
       stem,
       options: choiceQuestion ? choices.map(({ letter, text }) => ({ letter, text })) : [],
       blankCount: header.type === 'blank' ? blankControls.length : 0,
@@ -473,6 +503,83 @@
       }
     }
     throw lastError;
+  }
+
+  function examStoreState() {
+    return document.querySelector('#app')?.__vue__?.$store?.state || null;
+  }
+
+  // 考试整卷同页渲染，直接按 DOM 顺序只读全部题块；不翻题、不点选项、不交卷、不跳转页面。
+  async function runExam(signal) {
+    const context = {
+      exam: true,
+      examHasSubmit: false,
+      doc: document,
+      exerciseId: initialRoute.examId,
+      signal,
+      font: { fontUrl: null, mapping: null },
+    };
+    const until = Date.now() + 20000;
+    for (;;) {
+      guard(context);
+      if (examStoreState()?.coverInfo && document.querySelectorAll('.exam-main--content .subject-item').length) break;
+      if (Date.now() >= until) fail('等待考试试卷加载超时，已停止。');
+      setStatus('正在等待考试试卷加载…');
+      await sleep(200);
+    }
+    const meta = examMetaFromStore(examStoreState(), document.querySelector('.header-title')?.textContent);
+    if (courseId && meta.courseId !== courseId) fail(`考试所属课程变为 ${meta.courseId}，已停止。`);
+    const id = initialRoute.examId;
+    const descriptor = { key: id, title: meta.title, type: '考试' };
+    state.queue = [descriptor];
+    state.options = { includeExams: true };
+    state.returnUrl = location.href;
+    state.queueMode = false;
+    state.activeKey = id;
+    state.running = true;
+    const chapter = {
+      key: id,
+      courseId: meta.courseId,
+      exerciseId: id,
+      title: meta.title,
+      type: '考试',
+      status: 'collecting',
+      startedAt: new Date().toISOString(),
+      questions: [],
+    };
+    state.chapters = { [id]: chapter };
+    save();
+
+    const boxes = [...document.querySelectorAll('.exam-main--content .subject-item')];
+    if (meta.expectedCount && boxes.length !== meta.expectedCount) {
+      fail(`试卷题块数量为 ${boxes.length}，与封面题数 ${meta.expectedCount} 不一致，已停止。`);
+    }
+    context.examHasSubmit = meta.hasSubmit;
+    for (let i = 0; i < boxes.length; i++) {
+      guard(context);
+      const currentBoxes = [...document.querySelectorAll('.exam-main--content .subject-item')];
+      if (currentBoxes.length !== boxes.length || currentBoxes[i] !== boxes[i]) {
+        fail('导出过程中题目 DOM 发生变化，已停止；请确认页面稳定后重新导出。');
+      }
+      const parsed = await readQuestion(context, boxes[i]);
+      if (parsed.order !== i + 1) fail(`第 ${i + 1} 个题块题号为 ${parsed.order}，题号不连续，已停止。`);
+      chapter.questions.push(parsed.question);
+      save();
+      const summary = summarize([chapter]);
+      setStatus(`正在只读导出考试第 ${parsed.order}/${boxes.length} 题`, `已保存 ${summary.questions} 题；不会点击选项或交卷。`);
+      await sleep(80);
+    }
+    const afterMeta = examMetaFromStore(examStoreState(), document.querySelector('.header-title')?.textContent);
+    if (afterMeta.hasSubmit !== context.examHasSubmit) fail('导出过程中考试交卷状态发生变化，结果不作为整卷快照，请重新导出。');
+    chapter.status = 'complete';
+    chapter.completedAt = new Date().toISOString();
+    chapter.summary = summarize([chapter]);
+    delete chapter.error;
+    state.activeKey = null;
+    state.running = false;
+    save();
+    const summary = chapter.summary;
+    setStatus(`考试导出完成：${summary.questions} 题`, `来源：${meta.title}（type=考试）。请点击“下载 JSON”保存。`);
   }
 
   function chapterDescriptor(here) {
@@ -726,6 +833,7 @@
   }
 
   currentButton.addEventListener('click', () => execute(async signal => {
+    if (routeFromPath(location.pathname)?.page === 'exam') return runExam(signal);
     const id = routeFromPath(location.pathname)?.exerciseId || null;
     const resumeQueue = shouldResumeQueue(state, id);
     state.running = true;
@@ -816,32 +924,74 @@
     refresh();
   }, 500);
 
+  function startRunningResume() {
+    if (!state.running) return;
+    if (isExamPage) {
+      // 考试导出本身一次性完成且只读，不在页面加载后自动运行，仅清理遗留 running 标记。
+      state.running = false;
+      save();
+      return;
+    }
+    setTimeout(() => {
+      if (!state.running) return;
+      execute(async signal => {
+        const current = routeFromPath(location.pathname);
+        if (current?.page === 'list') {
+          if (!state.queueMode) fail('单章任务已离开习题页面，请返回原章节继续。');
+          return openNext(signal);
+        }
+        if (current?.page === 'exercise') {
+          if (!state.activeKey || state.activeKey !== current.exerciseId) {
+            if (!state.queueMode) fail('当前页面不是中断前的章节，请返回原章节继续。');
+            if (!state.returnUrl) fail('队列返回地址缺失，已停止。');
+            location.assign(state.returnUrl);
+            return;
+          }
+          return runChapter(signal, state.queueMode);
+        }
+        if (state.returnUrl) location.assign(state.returnUrl);
+      });
+    }, 1200);
+  }
+
   try {
+    if (isExamPage) {
+      // 课程号与试卷标题来自考试页 Vuex，就绪前不读写 localStorage 进度。
+      setStatus('正在读取考试信息…', '只读导出，不会点击选项、交卷或刷新页面。');
+      refresh();
+      const until = Date.now() + 20000;
+      const timer = setInterval(() => {
+        try {
+          const store = examStoreState();
+          if (!store?.coverInfo) {
+            if (Date.now() >= until) {
+              clearInterval(timer);
+              setStatus('读取考试信息超时。', '请确认试卷已加载；也可在试卷加载完成后重新注入导出器。');
+            }
+            return;
+          }
+          clearInterval(timer);
+          const meta = examMetaFromStore(store, document.querySelector('.header-title')?.textContent);
+          courseId = meta.courseId;
+          storageKey = `yuketang-question-exporter:v1:${courseId}:exam:${initialRoute.examId}`;
+          courseNode.textContent = `${courseId}（考试 ${initialRoute.examId}）`;
+          state = loadState();
+          state.courseId = courseId;
+          startRunningResume();
+          setStatus('就绪：考试页只读导出。', '点击“导出本考试（只读）”读取整卷，完成后点“下载 JSON”；不会点选项或交卷。');
+          refresh();
+        } catch (error) {
+          clearInterval(timer);
+          setStatus(`读取考试信息失败：${error.message}`);
+          console.error('[雨课堂题库导出器]', error);
+        }
+      }, 200);
+      return;
+    }
     state = loadState();
     setStatus('就绪：只读导出，不会提交答案。', state.queue.length ? `已有 ${state.queue.length} 章队列，可继续或下载。` : '建议先导出当前一章，检查 JSON 后再运行全课程队列。');
     refresh();
-    if (state.running) {
-      setTimeout(() => {
-        if (!state.running) return;
-        execute(async signal => {
-          const current = routeFromPath(location.pathname);
-          if (current?.page === 'list') {
-            if (!state.queueMode) fail('单章任务已离开习题页面，请返回原章节继续。');
-            return openNext(signal);
-          }
-          if (current?.page === 'exercise') {
-            if (!state.activeKey || state.activeKey !== current.exerciseId) {
-              if (!state.queueMode) fail('当前页面不是中断前的章节，请返回原章节继续。');
-              if (!state.returnUrl) fail('队列返回地址缺失，已停止。');
-              location.assign(state.returnUrl);
-              return;
-            }
-            return runChapter(signal, state.queueMode);
-          }
-          if (state.returnUrl) location.assign(state.returnUrl);
-        });
-      }, 1200);
-    }
+    startRunningResume();
   } catch (error) {
     setStatus(`读取本地进度失败：${error.message}`, '未修改原数据。请备份或清理此课程的 localStorage 后重试。');
     console.error('[雨课堂题库导出器]', error);

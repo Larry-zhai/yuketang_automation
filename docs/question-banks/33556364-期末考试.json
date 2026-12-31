@@ -1,0 +1,832 @@
+{
+  "format": "yuketang-question-bank",
+  "version": 1,
+  "courseId": "33556364",
+  "createdAt": "2026-12-31T15:34:54.716Z",
+  "exportedAt": "2026-12-31T15:34:56.822Z",
+  "sourceDirectory": "https://examination.xuetangx.com/exam/4595038?isFrom=2",
+  "options": {
+    "includeExams": true
+  },
+  "chapters": [
+    {
+      "key": "4595038",
+      "courseId": "33556364",
+      "exerciseId": "4595038",
+      "title": "期末考试",
+      "type": "考试",
+      "status": "complete",
+      "startedAt": "2026-12-31T15:34:54.732Z",
+      "questions": [
+        {
+          "order": 1,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(4分)",
+          "stem": "在设计城市交通系统时,以下哪个决策最符合交通工程伦理?____",
+          "options": [
+            {
+              "letter": "A",
+              "text": "为了减少拥堵,设立高峰期拥堵收费制度"
+            },
+            {
+              "letter": "B",
+              "text": "为了节约成本,减少交通信号灯的数量"
+            },
+            {
+              "letter": "C",
+              "text": "在主干道上增设停车位"
+            },
+            {
+              "letter": "D",
+              "text": "在学校附近增设安全通道"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": "D",
+          "answerSource": "ai",
+          "answerNote": "三位独立 AI 代理作答一致；参考同课程平台验证习题与公开教材资料交叉核对。本考试尚未交卷判分。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 2,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(4分)",
+          "stem": "下列对于美国“挑战者号”事件中举报者罗杰·博伊斯乔利的行为说法不正确的是____。",
+          "options": [
+            {
+              "letter": "A",
+              "text": "事件中的举报行为是一种不值得提倡的行为"
+            },
+            {
+              "letter": "B",
+              "text": "举报者对自己的工程师身份感到自豪"
+            },
+            {
+              "letter": "C",
+              "text": "体现了举报者作为工程师对社会的忠诚"
+            },
+            {
+              "letter": "D",
+              "text": "这是一种履行工程师保护公众安全义务的行为"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": "A",
+          "answerSource": "ai",
+          "answerNote": "三位独立 AI 代理作答一致；参考同课程平台验证习题与公开教材资料交叉核对。本考试尚未交卷判分。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 3,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(4分)",
+          "stem": "工程管理者认为压缩工期是一个正常现象,这反映了哪个伦理决策阶段的失效()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "伦理实施"
+            },
+            {
+              "letter": "B",
+              "text": "伦理判断"
+            },
+            {
+              "letter": "C",
+              "text": "伦理动机"
+            },
+            {
+              "letter": "D",
+              "text": "伦理意识"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": "D",
+          "answerSource": "ai",
+          "answerNote": "三位独立 AI 代理作答一致；参考同课程平台验证习题与公开教材资料交叉核对。本考试尚未交卷判分。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 4,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(4分)",
+          "stem": "网络安全伦理问题的引发,关键在于___。( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "多方群体的价值冲突"
+            },
+            {
+              "letter": "B",
+              "text": "不合法行为的存在"
+            },
+            {
+              "letter": "C",
+              "text": "多方群体的利益受损"
+            },
+            {
+              "letter": "D",
+              "text": "网络安全的威胁"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": "A",
+          "answerSource": "ai",
+          "answerNote": "三位独立 AI 代理作答一致；参考同课程平台验证习题与公开教材资料交叉核对。本考试尚未交卷判分。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 5,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(4分)",
+          "stem": "工程共同体成员不包括( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "公众"
+            },
+            {
+              "letter": "B",
+              "text": "工程实践活动"
+            },
+            {
+              "letter": "C",
+              "text": "工程师"
+            },
+            {
+              "letter": "D",
+              "text": "工人"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": "B",
+          "answerSource": "ai",
+          "answerNote": "三位独立 AI 代理作答一致；参考同课程平台验证习题与公开教材资料交叉核对。本考试尚未交卷判分。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 6,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(4分)",
+          "stem": "现代工程是各个环节组成的工程链,这条链条越往前,技术含量越高,越往后,经济含量越高,所以需要懂得管理、会经营、具有较强动手能力和创新能力的高质量的工程技术人才。以下对现代工程链描述正确的是( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "设计——研究——开发——制造——运行——管理"
+            },
+            {
+              "letter": "B",
+              "text": "研究——开发——设计——制造——管理——运行"
+            },
+            {
+              "letter": "C",
+              "text": "研究——开发——设计——制造——运行——维修"
+            },
+            {
+              "letter": "D",
+              "text": "研究——开发——设计——制造——运行——管理"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": "D",
+          "answerSource": "ai",
+          "answerNote": "三位独立 AI 代理作答一致；参考同课程平台验证习题与公开教材资料交叉核对。本考试尚未交卷判分。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 7,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(4分)",
+          "stem": "“以对某人造成伤害相威胁,来获得他自己并无权优先获得的利益”属于工程实践全球化问题中的()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "裙带关系问题"
+            },
+            {
+              "letter": "B",
+              "text": "索贿问题"
+            },
+            {
+              "letter": "C",
+              "text": "剥削问题"
+            },
+            {
+              "letter": "D",
+              "text": "过度送礼问题"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": "B",
+          "answerSource": "ai",
+          "answerNote": "三位独立 AI 代理作答一致；参考同课程平台验证习题与公开教材资料交叉核对。本考试尚未交卷判分。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 8,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(4分)",
+          "stem": "在做发动机攻克技术难题时更要树立起工程伦理的意识是( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "责任、安全和风险的意识"
+            },
+            {
+              "letter": "B",
+              "text": "飞机发动机工作环境的变化"
+            },
+            {
+              "letter": "C",
+              "text": "高动力性和低的燃油消耗率"
+            },
+            {
+              "letter": "D",
+              "text": "利益至上的思想"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": "A",
+          "answerSource": "ai",
+          "answerNote": "三位独立 AI 代理作答一致；参考同课程平台验证习题与公开教材资料交叉核对。本考试尚未交卷判分。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 9,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(4分)",
+          "stem": "佛教的“己所不欲,勿施于人”和犹太教的“对你自己有害的事,你也不要对你的邻人做,这就是律法的全部”都体现了()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "功利主义"
+            },
+            {
+              "letter": "B",
+              "text": "礼貌规范"
+            },
+            {
+              "letter": "C",
+              "text": "黄金法则"
+            },
+            {
+              "letter": "D",
+              "text": "法律约束"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": "C",
+          "answerSource": "ai",
+          "answerNote": "三位独立 AI 代理作答一致；参考同课程平台验证习题与公开教材资料交叉核对。本考试尚未交卷判分。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 10,
+          "type": "single",
+          "typeLabel": "单选题",
+          "score": "(4分)",
+          "stem": "下列关于空难与航空技术发展的论述正确的是____",
+          "options": [
+            {
+              "letter": "A",
+              "text": "“哈维兰彗星”事故也使人们关注飞机的材料腐蚀问题"
+            },
+            {
+              "letter": "B",
+              "text": "“哈维兰彗星”是世界上第一款被应用于民航领域的喷气式飞机"
+            },
+            {
+              "letter": "C",
+              "text": "1954年损伤容限理论首次被加入到美国航空军用标准中"
+            },
+            {
+              "letter": "D",
+              "text": "波音377是世界上第一款投入使用的具有加压客舱的客机"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": "B",
+          "answerSource": "ai",
+          "answerNote": "三位独立 AI 代理作答一致；参考同课程平台验证习题与公开教材资料交叉核对。本考试尚未交卷判分。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 11,
+          "type": "multiple",
+          "typeLabel": "多选题",
+          "score": "(4分)",
+          "stem": "航空工程管理者应秉持严谨求实的职业精神和认真负责的科学态度,应该增强“三个敬畏”意识,“三个敬畏”指的是( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "敬畏职责"
+            },
+            {
+              "letter": "B",
+              "text": "敬畏生命"
+            },
+            {
+              "letter": "C",
+              "text": "敬畏工作"
+            },
+            {
+              "letter": "D",
+              "text": "敬畏规章"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": "ABD",
+          "answerSource": "ai",
+          "answerNote": "三位独立 AI 代理作答一致；参考同课程平台验证习题与公开教材资料交叉核对。本考试尚未交卷判分。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 12,
+          "type": "multiple",
+          "typeLabel": "多选题",
+          "score": "(4分)",
+          "stem": "在自动驾驶汽车的伦理问题上,以下哪些观点值得考虑?()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "自动驾驶汽车的伦理决策应该由政府或行业组织进行规范"
+            },
+            {
+              "letter": "B",
+              "text": "自动驾驶汽车应该被允许在某些情况下做出伦理决策"
+            },
+            {
+              "letter": "C",
+              "text": "自动驾驶汽车的伦理决策应该仅考虑最大化乘客利益"
+            },
+            {
+              "letter": "D",
+              "text": "人工智能应该具有与人类相同的伦理权利和义务"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": "AB",
+          "answerSource": "ai",
+          "answerNote": "三位独立 AI 代理作答一致；参考同课程平台验证习题与公开教材资料交叉核对。本考试尚未交卷判分。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 13,
+          "type": "multiple",
+          "typeLabel": "多选题",
+          "score": "(4分)",
+          "stem": "在实际的工程实践情境中,工程师面临的问题不仅局限于伦理准则,还面临着伦理冲突,常见的伦理冲突有:_______、_______和_______。",
+          "options": [
+            {
+              "letter": "A",
+              "text": "角色冲突"
+            },
+            {
+              "letter": "B",
+              "text": "责任冲突"
+            },
+            {
+              "letter": "C",
+              "text": "利益冲突"
+            },
+            {
+              "letter": "D",
+              "text": "家庭冲突"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": "ABC",
+          "answerSource": "ai",
+          "answerNote": "三位独立 AI 代理作答一致；参考同课程平台验证习题与公开教材资料交叉核对。本考试尚未交卷判分。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 14,
+          "type": "multiple",
+          "typeLabel": "多选题",
+          "score": "(4分)",
+          "stem": "交通伦理对于驾驶员有哪些要求?()",
+          "options": [
+            {
+              "letter": "A",
+              "text": "对其他道路使用者给予尊重和关心"
+            },
+            {
+              "letter": "B",
+              "text": "提高自身素质,避免酒后驾车"
+            },
+            {
+              "letter": "C",
+              "text": "保持良好的心态,不超速、不抢行"
+            },
+            {
+              "letter": "D",
+              "text": "熟悉道路交通法规,遵守交通规则"
+            },
+            {
+              "letter": "E",
+              "text": "以自身利益为中心,最大化个人利益"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": "ABCD",
+          "answerSource": "ai",
+          "answerNote": "三位独立 AI 代理作答一致；参考同课程平台验证习题与公开教材资料交叉核对。本考试尚未交卷判分。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 15,
+          "type": "multiple",
+          "typeLabel": "多选题",
+          "score": "(4分)",
+          "stem": "人工智能伦理要研究的最主要的三个问题是什么( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "高效算法的开发"
+            },
+            {
+              "letter": "B",
+              "text": "人工智能是制于人还是受制于人"
+            },
+            {
+              "letter": "C",
+              "text": "人工智能会全面取代人类还是取代一些职业"
+            },
+            {
+              "letter": "D",
+              "text": "人工智能是会淘汰人类还是会边缘化人类"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": "BCD",
+          "answerSource": "ai",
+          "answerNote": "三位独立 AI 代理作答一致；参考同课程平台验证习题与公开教材资料交叉核对。本考试尚未交卷判分。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 16,
+          "type": "multiple",
+          "typeLabel": "多选题",
+          "score": "(4分)",
+          "stem": "关于《生成式人工智能服务管理暂行办法》,以下说法正确的是( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "由单一部门制定和实施"
+            },
+            {
+              "letter": "B",
+              "text": "是促进生成式人工智能健康发展的重要要求"
+            },
+            {
+              "letter": "C",
+              "text": "仅针对科技企业"
+            },
+            {
+              "letter": "D",
+              "text": "是防范生成式人工智能服务风险的现实需要"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": "BD",
+          "answerSource": "ai",
+          "answerNote": "三位独立 AI 代理作答一致；参考同课程平台验证习题与公开教材资料交叉核对。本考试尚未交卷判分。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 17,
+          "type": "multiple",
+          "typeLabel": "多选题",
+          "score": "(4分)",
+          "stem": "工程师在工程活动中面对不同职责和伦理之间选择的矛盾状态,工程师所承担的责任可能存在冲突。在具体的工程实践场景中,相互冲突的责任,表现在_______、_______和_______。",
+          "options": [
+            {
+              "letter": "A",
+              "text": "个人利益的正当性"
+            },
+            {
+              "letter": "B",
+              "text": "原则的正当性"
+            },
+            {
+              "letter": "C",
+              "text": "群体利益的正当性"
+            },
+            {
+              "letter": "D",
+              "text": "责任划分的正当性"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": "ABC",
+          "answerSource": "ai",
+          "answerNote": "三位独立 AI 代理作答一致；参考同课程平台验证习题与公开教材资料交叉核对。本考试尚未交卷判分。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 18,
+          "type": "multiple",
+          "typeLabel": "多选题",
+          "score": "(4分)",
+          "stem": "关于航空工程师的职业伦理,下列说法正确的是( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "科学没有国界,但科学家是有祖国的"
+            },
+            {
+              "letter": "B",
+              "text": "从工程伦理角度出发,应禁止高科技武器的研究与扩散"
+            },
+            {
+              "letter": "C",
+              "text": "发展科学技术本身无错,将科学技术用在正确的地方需要依靠伦理制约"
+            },
+            {
+              "letter": "D",
+              "text": "核武器的使用对人类来说是个巨大的威胁,因此应禁止研究核武器"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": "AC",
+          "answerSource": "ai",
+          "answerNote": "三位独立 AI 代理作答一致；参考同课程平台验证习题与公开教材资料交叉核对。本考试尚未交卷判分。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 19,
+          "type": "multiple",
+          "typeLabel": "多选题",
+          "score": "(4分)",
+          "stem": "人工智能在中国的发展有哪些方面的优势?( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "国家战略"
+            },
+            {
+              "letter": "B",
+              "text": "中国的企业表现积极"
+            },
+            {
+              "letter": "C",
+              "text": "用户接受程度高"
+            },
+            {
+              "letter": "D",
+              "text": "数据丰富"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": "ABCD",
+          "answerSource": "ai",
+          "answerNote": "三位独立 AI 代理作答一致；参考同课程平台验证习题与公开教材资料交叉核对。本考试尚未交卷判分。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 20,
+          "type": "multiple",
+          "typeLabel": "多选题",
+          "score": "(4分)",
+          "stem": "你认为作为一名航空发动机工程师应该具有哪些责任意识( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "崇尚创新"
+            },
+            {
+              "letter": "B",
+              "text": "爱国情怀"
+            },
+            {
+              "letter": "C",
+              "text": "志存高远"
+            },
+            {
+              "letter": "D",
+              "text": "甘于奉献"
+            },
+            {
+              "letter": "E",
+              "text": "利益回报"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": "ABCD",
+          "answerSource": "ai",
+          "answerNote": "三位独立 AI 代理作答一致；参考同课程平台验证习题与公开教材资料交叉核对。本考试尚未交卷判分。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 21,
+          "type": "judge",
+          "typeLabel": "判断题",
+          "score": "(4分)",
+          "stem": "工程伦理和技术伦理是同一个概念。( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "正确"
+            },
+            {
+              "letter": "B",
+              "text": "错误"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": "B",
+          "answerSource": "ai",
+          "answerNote": "三位独立 AI 代理作答一致；参考同课程平台验证习题与公开教材资料交叉核对。本考试尚未交卷判分。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 22,
+          "type": "judge",
+          "typeLabel": "判断题",
+          "score": "(4分)",
+          "stem": "在车路协同智能交通系统中,社会公平和正义原则应得到充分体现。( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "正确"
+            },
+            {
+              "letter": "B",
+              "text": "错误"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": "A",
+          "answerSource": "ai",
+          "answerNote": "三位独立 AI 代理作答一致；参考同课程平台验证习题与公开教材资料交叉核对。本考试尚未交卷判分。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 23,
+          "type": "judge",
+          "typeLabel": "判断题",
+          "score": "(4分)",
+          "stem": "在实际的工程实践情境中,工程师面临的问题只有伦理准则。",
+          "options": [
+            {
+              "letter": "A",
+              "text": "正确"
+            },
+            {
+              "letter": "B",
+              "text": "错误"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": "B",
+          "answerSource": "ai",
+          "answerNote": "三位独立 AI 代理作答一致；参考同课程平台验证习题与公开教材资料交叉核对。本考试尚未交卷判分。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 24,
+          "type": "judge",
+          "typeLabel": "判断题",
+          "score": "(4分)",
+          "stem": "航天传统精神的核心价值观包括热爱祖国、勇攀高峰、团结协作、追求卓越和个人利益至上。( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "正确"
+            },
+            {
+              "letter": "B",
+              "text": "错误"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": "B",
+          "answerSource": "ai",
+          "answerNote": "三位独立 AI 代理作答一致；参考同课程平台验证习题与公开教材资料交叉核对。本考试尚未交卷判分。",
+          "allowUnordered": false,
+          "answerRemark": null
+        },
+        {
+          "order": 25,
+          "type": "judge",
+          "typeLabel": "判断题",
+          "score": "(4分)",
+          "stem": "工程伦理只能从工程实践活动的视角来理解,不能从职业视角来理解。( )",
+          "options": [
+            {
+              "letter": "A",
+              "text": "正确"
+            },
+            {
+              "letter": "B",
+              "text": "错误"
+            }
+          ],
+          "blankCount": 0,
+          "submissionStatus": "unsubmitted",
+          "submittedAnswer": null,
+          "correctAnswer": "B",
+          "answerSource": "ai",
+          "answerNote": "三位独立 AI 代理作答一致；参考同课程平台验证习题与公开教材资料交叉核对。本考试尚未交卷判分。",
+          "allowUnordered": false,
+          "answerRemark": null
+        }
+      ],
+      "completedAt": "2026-12-31T15:34:56.807Z",
+      "summary": {
+        "chapters": 1,
+        "questions": 25,
+        "revealed": 0,
+        "correctSubmission": 0,
+        "missing": 25
+      }
+    }
+  ],
+  "summary": {
+    "chapters": 1,
+    "questions": 25,
+    "revealed": 0,
+    "correctSubmission": 0,
+    "missing": 25
+  }
+}

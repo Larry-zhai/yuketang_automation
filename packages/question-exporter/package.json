@@ -1,6 +1,6 @@
 {
   "name": "yuketang-question-exporter",
-  "version": "0.4.6",
+  "version": "0.4.7",
   "private": true,
   "description": "雨课堂题库只读导出器及加密字体映射生成工具",
   "scripts": {

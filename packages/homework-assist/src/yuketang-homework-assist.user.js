@@ -1,11 +1,12 @@
 // ==UserScript==
 // @name         雨课堂本讲习题助手
 // @namespace    yuketang-homework-assist
-// @version      2.1.3
-// @description  按课程和章节匹配内嵌题库，支持单选、多选、判断和填空；主观题停止；遇到轨迹安全核验自动解题并继续
+// @version      2.2.0
+// @description  按课程和章节匹配内嵌题库，支持单选、多选、判断和填空；支持考试整卷预选（绝不代点交卷）；遇轨迹安全核验自动解题并继续
 // @match        https://www.yuketang.cn/ai-workspace/lms-graph/*/exercise/*
 // @match        https://www.yuketang.cn/v2/web/ai-workspace/lms-graph/*/exercise/*
 // @match        https://www.yuketang.cn/v2/web/iframe-exercise/*/*
+// @match        https://examination.xuetangx.com/exam/*
 // @run-at       document-idle
 // @noframes
 // @grant        none
@@ -423,13 +424,15 @@
   const { findChallenge: findRiskChallenge, solve: solveRiskChallenge } = RiskChallengeSolver;
   const FONT_MAPS = /*__FONT_MAPS__*/{};
   const FONT_PROFILE = /*__FONT_PROFILE__*/null;
-  const { exerciseRoute, findStem, parseHeader, routeFromPath } = ExporterCore;
+  const { exerciseRoute, findStem, parseHeader, rectIntersectsViewport, routeFromPath } = ExporterCore;
   const orderSelector = '.problems-aside .J_order[data-order], .student-answer-card .J_order[data-order]';
   const questionSelector = '.problem-box .container-problem .subject-item, .container-problem .subject-item';
+  const examBoxSelector = '.exam-main--content .subject-item';
   const typeNames = { single: '单', multiple: '多', judge: '判', blank: '填', subjective: '主' };
   const hostId = 'ykt-homework-assist';
   const initialRoute = routeFromPath(location.pathname);
-  if (initialRoute?.page !== 'exercise' || document.getElementById(hostId)) return;
+  if ((initialRoute?.page !== 'exercise' && initialRoute?.page !== 'exam') || document.getElementById(hostId)) return;
+  const initialExamPage = initialRoute.page === 'exam';
 
   const host = document.createElement('aside');
   host.id = hostId;
@@ -455,6 +458,10 @@
   const start = shadow.querySelector('[data-start]');
   const stop = shadow.querySelector('[data-stop]');
   let current = null;
+  if (initialExamPage) {
+    status.textContent = '考试模式：按内嵌题库预选答案，只点选项，绝不点击“交卷”。';
+    start.textContent = '开始考试作答（不交卷）';
+  }
 
   const fail = message => { throw new Error(message); };
   const interrupt = message => {
@@ -510,7 +517,34 @@
     ].filter(Boolean);
   }
 
+  function examStoreState() {
+    return document.querySelector('#app')?.__vue__?.$store?.state || null;
+  }
+
+  function locateExam() {
+    const top = routeFromPath(location.pathname);
+    if (top?.page !== 'exam' || location.hostname !== 'examination.xuetangx.com' ||
+        !document.querySelector('.exam-main--content')) return null;
+    let meta;
+    try { meta = ExporterCore.examMetaFromStore(examStoreState(), document.querySelector('.header-title')?.textContent); }
+    catch { return null; }
+    const courseBank = banks[meta.courseId];
+    const lesson = lessonFromTitle(meta.title);
+    if (!courseBank || !courseBank[lesson]) return null;
+    return {
+      exam: true,
+      courseId: meta.courseId,
+      examId: top.examId,
+      exerciseId: top.examId,
+      doc: document,
+      lesson,
+      questions: courseBank[lesson],
+      font: { fontUrl: null, mapping: null },
+    };
+  }
+
   function locate() {
+    if (initialExamPage || routeFromPath(location.pathname)?.page === 'exam') return locateExam();
     const top = routeFromPath(location.pathname);
     const courseBank = top?.page === 'exercise' ? banks[top.courseId] : null;
     if (!courseBank) return null;
@@ -539,7 +573,9 @@
     for (;;) {
       signal.throwIfAborted();
       const route = routeFromPath(location.pathname);
-      if (route?.page !== 'exercise' || route.courseId !== expectedRoute.courseId ||
+      if (expectedRoute.page === 'exam') {
+        if (route?.page !== 'exam' || route.examId !== expectedRoute.examId) fail('考试已改变，已停止。');
+      } else if (route?.page !== 'exercise' || route.courseId !== expectedRoute.courseId ||
           route.exerciseId !== expectedRoute.exerciseId) {
         fail('课程或习题已改变，已停止。');
       }
@@ -594,6 +630,8 @@
         const rect = el.getBoundingClientRect();
         const style = doc.defaultView.getComputedStyle(el);
         if (!rect.width || !rect.height || style.visibility === 'hidden' || style.opacity === '0') continue;
+        // 考试页会在屏幕外（如 y=-1000000）预置腾讯验证码 iframe，未与视口相交不算阻断。
+        if (!rectIntersectsViewport(rect, doc.defaultView.innerWidth, doc.defaultView.innerHeight)) continue;
         const message = [el.title, el.innerText, el.getAttribute('src')].filter(Boolean).join(' ');
         if (el.matches('[role=dialog], [role=alertdialog], [aria-modal=true], .el-message-box__wrapper, .el-dialog__wrapper') ||
             /安全验证|安全识别|人工验证|人机验证|验证码|滑动验证|访问过于频繁|captcha|challenge|\/bframe\b/i.test(message)) {
@@ -705,7 +743,8 @@
         return { input, letter, text: letter === 'A' ? '正确' : '错误' };
       }
       const letterText = row.querySelector('.radioInput,.checkboxInput')?.textContent.trim();
-      const letter = String(/^[A-Z]$/i.test(input.value || '') ? input.value : letterText || '').toUpperCase();
+      // 考试存在选项乱序：input.value 是后端原始字母，页面显示字母（.radioInput 文本）才对应学生看到的选项。
+      const letter = String(letterText || input.value || '').toUpperCase();
       const textElement = row.querySelector('.radioText,.checkboxText,.option-item__text');
       if (!/^[A-Z]$/.test(letter) || !textElement) fail('选项字母或文字容器无法识别，已停止。');
       const text = fonts.decodedText(textElement, run);
@@ -986,6 +1025,11 @@
   }
 
   function progressSignature(run) {
+    if (run.exam) {
+      const boxes = examOrders(run, true);
+      if (!boxes) return null;
+      return JSON.stringify(boxes.map(box => [...box.querySelectorAll('input:checked')].map(input => input.value).sort().join(',')));
+    }
     const buttons = orders(run, true);
     if (!buttons) return null;
     return JSON.stringify({
@@ -1003,7 +1047,9 @@
     for (;;) {
       run.signal.throwIfAborted();
       const route = routeFromPath(location.pathname);
-      if (route?.page !== 'exercise' || route.courseId !== run.courseId || route.exerciseId !== run.exerciseId) {
+      if (run.exam) {
+        if (route?.page !== 'exam' || route.examId !== run.examId) fail('考试已改变，已停止。');
+      } else if (route?.page !== 'exercise' || route.courseId !== run.courseId || route.exerciseId !== run.exerciseId) {
         fail('课程或习题已改变，已停止。');
       }
       const interrupted = pageInterrupted();
@@ -1020,6 +1066,7 @@
               signal: run.signal,
               isContextValid: () => {
                 const current = routeFromPath(location.pathname);
+                if (run.exam) return current?.page === 'exam' && current.examId === run.examId;
                 return current?.page === 'exercise' && current.courseId === run.courseId
                   && current.exerciseId === run.exerciseId;
               },
@@ -1075,6 +1122,142 @@
     return kind === '填' ? Array.isArray(key) && key.length > 0 : typeof key === 'string' && key.length > 0;
   }
 
+  function examOrders(run, allowRedraw = false) {
+    const boxes = [...run.doc.querySelectorAll(examBoxSelector)];
+    const valid = boxes.length === run.questions.length && boxes.every((box, index) => {
+      const headerElement = box.querySelector('.item-type');
+      const header = headerElement ? parseHeader(headerElement.textContent || '') : null;
+      return header?.order === index + 1;
+    });
+    if (!valid) {
+      if (allowRedraw) return null;
+      fail('考试页面题块数量或题号与题库不一致，已停止。');
+    }
+    return boxes;
+  }
+
+  function examChoicePlan(run, order, box) {
+    const [kind, , options, key] = run.questions[order - 1];
+    const items = controls(box, kind, run);
+    const letters = options.map((_, index) => String.fromCharCode(65 + index));
+    if (items.length !== options.length || !letters.every(letter => items.filter(item => item.letter === letter).length === 1)) {
+      fail(`第 ${order} 题选项数量或字母与题库不符，已停止。`);
+    }
+    const original = options.map(normalize);
+    const indices = items.map(item => original.indexOf(normalize(item.text)));
+    const fullTextMatch = indices.every(index => index >= 0) && new Set(indices).size === items.length;
+    if (!fullTextMatch && items.some((item, index) => indices[index] >= 0 && letters[indices[index]] !== item.letter)) {
+      fail(`第 ${order} 题选项顺序有变化且部分文字未能匹配，已停止。`);
+    }
+    const optionIndex = item => fullTextMatch ? original.indexOf(normalize(item.text)) : letters.indexOf(item.letter);
+    const wanted = items.filter(item => key.includes(letters[optionIndex(item)]));
+    if (!wanted.length) fail(`第 ${order} 题参考答案未匹配到任何选项，已停止。`);
+    const wantedLetters = new Set(wanted.map(item => item.letter));
+    return { kind, items, wantedLetters, expected: [...wantedLetters].sort().join('') };
+  }
+
+  async function showExamQuestion(run, order) {
+    const box = examOrders(run)[order - 1];
+    const headerElement = box.querySelector('.item-type');
+    const header = headerElement ? parseHeader(headerElement.textContent || '') : null;
+    const [kind, expectedStem] = run.questions[order - 1];
+    if (!header || header.order !== order || typeNames[header.type] !== kind) fail(`第 ${order} 题题型或题号与题库不符，已停止。`);
+    box.scrollIntoView({ block: 'center' });
+    const body = box.querySelector('.item-body') || box;
+    const stemElement = findStem(body, header.type);
+    if (!stemElement || !choiceRows(body).length) fail(`第 ${order} 题题干或选项尚未加载，已停止。`);
+    await ensureFont(run, box);
+    guard(run);
+    const displayedStem = fonts.decodedText(stemElement, run, false);
+    if (normalize(displayedStem) !== normalize(expectedStem)) {
+      const message = run.questions.some(question => normalize(question[1]) === normalize(displayedStem)) ?
+        `第 ${order} 题题干对应另一道题，题序可能变化` : `第 ${order} 题题干与题库不一致`;
+      fail(`${message}，已停止。`);
+    }
+    return { box, header };
+  }
+
+  async function waitForExamSelection(run, order, kind, originalItems, expected, minDelay = 0) {
+    const earliest = Date.now() + minDelay;
+    const deadline = earliest + 3000;
+    let matches = 0;
+    let actual = '';
+    do {
+      await sleep(60);
+      guard(run);
+      const boxes = examOrders(run, true);
+      if (!boxes) { matches = 0; continue; }
+      const box = boxes[order - 1];
+      const headerElement = box.querySelector('.item-type');
+      const header = headerElement ? parseHeader(headerElement.textContent || '') : null;
+      if (header?.order !== order) { matches = 0; continue; }
+      const items = controls(box, kind, run);
+      if (items.length !== originalItems.length || items.some((item, index) =>
+        item.letter !== originalItems[index].letter || item.text !== originalItems[index].text)) {
+        fail(`第 ${order} 题选项在预选过程中发生变化，已停止。`);
+      }
+      const checked = items.filter(isSelected).map(item => item.letter).sort().join('');
+      if (checked !== actual) matches = 0;
+      actual = checked;
+      matches = expected === null || actual === expected ? matches + 1 : 0;
+      if (matches >= 2 && Date.now() >= earliest) return items;
+    } while (Date.now() < deadline);
+    if (expected === null) fail(`第 ${order} 题的选项尚未稳定，已停止。`);
+    interrupt(`第 ${order} 题预选未确认一致（期望 ${expected}，读到 ${actual || '未选'}），等待恢复。`);
+  }
+
+  async function prepareExamChoice(run, order, box, plan) {
+    const { kind, items, wantedLetters, expected } = plan;
+    status.textContent = `${run.lesson}第 ${order} 题正在预选（考试不交卷）…`;
+    let live = await waitForExamSelection(run, order, kind, items, null, choiceDelayMs(kind));
+    const selected = new Set(live.filter(isSelected).map(item => item.letter));
+    if (live.some(item => selected.has(item.letter) && !wantedLetters.has(item.letter))) {
+      fail(`第 ${order} 题当前已有不同的选择，已停止，请人工核对后再点开始。`);
+    }
+    const missing = live.filter(item => wantedLetters.has(item.letter) && !selected.has(item.letter));
+    for (const [index, { letter }] of missing.entries()) {
+      const target = live.find(item => item.letter === letter);
+      if (target.input.disabled || target.input.closest('label')?.classList.contains('is-disabled')) {
+        fail(`第 ${order} 题选项已锁定，已停止。`);
+      }
+      guard(run);
+      target.input.click();
+      selected.add(letter);
+      const delay = index + 1 < missing.length ? choiceDelayMs(kind) : 0;
+      live = await waitForExamSelection(run, order, kind, items, [...selected].sort().join(''), delay);
+    }
+    return waitForExamSelection(run, order, kind, items, expected, 150);
+  }
+
+  async function assistExam(run) {
+    guard(run);
+    let confirmed = 0;
+    for (let index = 0; index < run.questions.length; index++) {
+      guard(run);
+      const order = index + 1;
+      const [kind, stem, , key, note] = run.questions[index];
+      const { box } = await showExamQuestion(run, order);
+      if (kind === '主') {
+        detail.textContent = stem;
+        fail(`第 ${order} 题是主观题，考试助手不会填写，请自行作答。`);
+      }
+      if (!hasAnswer(kind, key)) {
+        detail.textContent = `${stem}\n${note}`;
+        fail(`第 ${order} 题的参考答案待核，已停止（未交卷）。`);
+      }
+      const plan = examChoicePlan(run, order, box);
+      const currentSelected = plan.items.filter(isSelected).map(item => item.letter).sort().join('');
+      if (currentSelected !== plan.expected) await prepareExamChoice(run, order, box, plan);
+      else status.textContent = `${run.lesson}第 ${order} 题已是参考答案，跳过。`;
+      confirmed += 1;
+      detail.textContent = `已确认预选 ${confirmed}/${run.questions.length} 题（未交卷）。`;
+    }
+    const storeProblems = examStoreState()?.problems;
+    const storeAnswered = Array.isArray(storeProblems) ? storeProblems.filter(p => p.isAnswered || (Array.isArray(p.result) && p.result.length)).length : null;
+    status.textContent = `${run.lesson}已完成 ${confirmed}/${run.questions.length} 题预选，脚本不会交卷。`;
+    detail.textContent = `${storeAnswered != null ? `平台已记录作答 ${storeAnswered}/${run.questions.length} 题。\n` : ''}请核对题目与选项，确认无误后由你本人点击页面上的“交卷”按钮。`;
+  }
+
   async function assist(run) {
     guard(run);
     if (!run.submittedAtStart) run.submittedAtStart = orders(run).map(button => grade(button) !== '未提交');
@@ -1112,7 +1295,7 @@
   async function assistWithRecovery(run) {
     for (;;) {
       try {
-        await assist(run);
+        await (run.exam ? assistExam(run) : assist(run));
         return;
       } catch (error) {
         if (!error.recoverable && !pageInterrupted()) throw error;
@@ -1126,9 +1309,10 @@
     if (current) return;
     const route = routeFromPath(location.pathname);
     detail.textContent = '';
-    if (route?.page !== 'exercise') { status.textContent = '请先打开一门课程的一套习题。'; return; }
-    if (!banks[route.courseId]) {
-      status.textContent = `课程 ${route.courseId} 尚未注册题库，已停止。请先用导出器导出 JSON 并生成 banks 片段。`;
+    if (route?.page !== 'exercise' && route?.page !== 'exam') { status.textContent = '请先打开一门课程的一套习题或考试。'; return; }
+    const bankCourseId = route.page === 'exam' ? String(examStoreState()?.coverInfo?.classroom_id || '') : route.courseId;
+    if (!banks[bankCourseId]) {
+      status.textContent = `课程 ${bankCourseId || '未知'} 尚未注册题库，已停止。请先用导出器导出 JSON 并生成 banks 片段。`;
       return;
     }
     current = new AbortController();

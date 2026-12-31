@@ -13,6 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `docs/question-banks/`：正式共享题库 JSON（格式 `yuketang-question-bank` v1）及其说明。
 - `docs/validation/{reports,evidence}/`：真实页面验证报告与证据；`docs/research/` 是过时的历史页面快照，不可执行其中脚本，也不能当作当前 DOM 依据。
 - 注意：最近一次提交删除了旧的 `README.md`、`CONTRIBUTING.md`、包内 README 和旧 `CLAUDE.md`。`docs/question-banks/README.md` 中指向 `CONTRIBUTING.md` 和 `docs/validation/README.md` 的链接目前指向不存在的文件，不要假定这些文件存在或凭旧记忆恢复过时规则。
+- **考试自动化为实验性功能**：考试导出与考试作答支持（导出器 `0.4.7`、习题助手 `2.2.0`）目前在 `experiment/exam` 分支开发，测试样本少（仅 `33556364` 期末考试 25 题一次实测），稳定性未充分验证，尚未合入 `master`（`master` 停留在习题稳定版 `dc9a42b`）。实验分支上的考试交卷必须始终由用户人工确认，脚本绝不代点交卷。
 
 ## 常用命令
 
@@ -97,7 +98,7 @@ node packages/question-exporter/tools/sanitize-har.cjs <原始HAR> <脱敏JSON> 
 - bank 键（章节名）由章节标题去掉所有空白和冒号、再去掉末尾 `"习题"` 得到（`lessonFromTitle`），页面侧用 `.unit-title` 或 `document.title` 匹配，两边规则必须一致。
 - 课程 `33311258` 的题库直接内嵌在习题助手源文件顶部的 `const banks = {...}` 中（人工校核后改这里，或参考 `docs/question-banks/33311258-...json`）；其他课程由 `src/banks/*.js` 在构建时并入。
 
-## 习题助手运行架构与保护（2.1.x）
+## 习题助手运行架构与保护（2.2.x）
 
 源码：`packages/homework-assist/src/yuketang-homework-assist.user.js`（单 IIFE）与轨迹核验模块 `packages/homework-assist/src/risk-challenge.cjs`（独立 `.cjs`，仅习题助手内嵌，不进导出器）。
 
@@ -109,15 +110,23 @@ node packages/question-exporter/tools/sanitize-har.cjs <原始HAR> <脱敏JSON> 
   - 除轨迹安全核验会自动尝试外，等待恢复期间除自动关闭未提交确认弹窗外**不点击页面**，也不重建 `run`（保留原 `submittedAtStart` 基线）：只要当前连续无阻断稳定 500 ms（不要求进入函数前见过阻断，防止一闪而过的遮挡导致死等），或题目进度签名（各题判分状态 + 当前题号）发生变化后，回到 `assist` 重新定位未提交题继续。平台离开未提交题时的 `student-submit-guard` 弹窗（按钮是 `.rain-btn` 而非 `<button>`）由 `dismissSubmitGuard()` 只点“先不用了”（绝不点“帮我提交”，其带 `data-risk-target="submit"` 且草稿服务端持久化）。
   - 路由改变或手动停止（`AbortController`）立即退出恢复。除平台轨迹核验外，脚本不识别也不绕过其他验证码，只等阻断消失或状态变化。
   - **轨迹安全核验自动解题**（`RiskChallengeSolver`，`risk-challenge.cjs`）：平台风控弹窗宿主为 `#homework-automation-risk-challenge`，UI 在 open Shadow DOM 内的 `.backdrop` 中（外层宿主 `0×0`，普通 `querySelectorAll('[role=dialog]')` 搜不到，所以 `pageInterrupted()` 显式调用 `findRiskChallenge`）。弹窗 canvas（340×220）画蓝（起）、紫（1/2/3）、绿（终）圆点，`locateCenters` 用 `getImageData` 颜色连通块找圆心（紫色按 x 排序），`solve` 发送合成 `PointerEvent`（`pointerdown`→各段缓动带微弯轨迹 `pointermove`→终点 `pointerup`）。注意点：平台要求轨迹时长 ≥ `minDurationMs`（默认 500ms）、点数 ≥ 10、路径长 ≥ 180 且 `autoLike` 限制点数/时长；合成 `pointerId` 调原生 `canvas.setPointerCapture` 会抛 `NotFoundError`，`solve` 期间临时覆写并在 `finally` 恢复；按下后若 `.status` 文字未变化说明未命中起点，用 `pointercancel` 复位（不消耗平台 3 次尝试次数）；每次 `solve` 前重新 `locateCenters`（失败后平台会换点重绘）。同一轮连续阻断最多自动尝试 2 次，失败则提示人工滑动，人工完成后同样自动恢复。`recovery.test.cjs` 依赖 `waitForRecovery` 起止切片字符串。
+- **考试模式（2.2.0 起）**：`@match` 含 `https://examination.xuetangx.com/exam/*`。`initialExamPage` 时面板标题改为“开始考试作答（不交卷）”，`locateExam()` 用 `examMetaFromStore` 解析 `courseId` 和 `lesson`（如 `'期末考试'`）查 `banks`。
+  - `pageInterrupted()` 对弹窗/iframe 增加了 `rectIntersectsViewport` 视口相交检查——**考试页预置了屏幕外（`y=-1000000`）的腾讯验证码 `turing.captcha.gtimg.com` iframe**，没有视口检查会被误判为永久阻断。考试页有遮挡时不做 `questionCovered` 检查（`questionSelector` 在考试页匹配不到，自然返回 false）。
+  - `controls()` 字母优先取 `.radioInput,.checkboxInput` 显示文本（兼容乱序），判断题仍用 `true/false`。
+  - 考试作答走 `assistExam` / `showExamQuestion` / `prepareExamChoice` / `waitForExamSelection`（按 `.exam-main--content .subject-item` 顺序直接定位，不依赖 `.J_order` 翻题）：逐题核对题型与题干，按选项文字把题库答案字母映射到页面显示字母，若已选与参考答案一致则跳过，已有不同选择则停止；**只点选项预选并回读确认，绝不调用 `submitAnswer` 或点击 `.tosubmit`（交卷）**。完成后报告已确认数并提示用户人工核对后自行交卷。`assistWithRecovery` 根据 `run.exam` 选择 `assistExam` 或 `assist`；`progressSignature` 与 `waitForRecovery` 对 `run.exam` 走 `/exam/<examId>` 路由校验与已选 input value 签名（保留非考试路径精确代码锚点，兼容 `recovery.test.cjs`）。
   - 新增异步循环必须调用 `guard(run)`，不能用陈旧 `box`/DOM 引用跨过 `guard` 操作。改 `progressSignature`、`waitForRecovery` 或 `assist` 入口的 `submittedAtStart` 赋值语句前，先看 `tests/recovery.test.cjs` 和 `tests/build-browser-fixture.cjs` 是否依赖这些精确代码切片/字符串。
 
-## 只读导出器运行架构（0.4.x）
+## 只读导出器运行架构（0.4.7）
 
 - **文件分工**：`src/template.js`（浏览器 UI、队列、翻题翻章、`localStorage` 断点、安全核验与跨课程守卫）+ `src/exporter-core.cjs`（纯函数：路由 `routeFromPath`、解析题头/答案、目录条目 `studyContentEntry`、汇总 `summarize` 等）+ 共享 `font-context.cjs`。DOM 解析同时兼容旧版（`.problem-body`、`ul.list-unstyled-*`、`aria-label="下一题"`）和新版（`.problem-common__body`、`ul.problem-common__options`、`.student-answer-card` 内按下一题号翻页）；新旧两套选项同时存在视为异常停止。
 - **路由**：支持 `/studentLog/:courseId`（目录）、`/(v2/web/)?ai-workspace/lms-graph/:courseId/exercise/:exerciseId`（习题工作区）、`/v2/web/iframe-exercise/:courseId/:exerciseId`（同源 iframe 内习题）。脚本在顶层运行（`@noframes`），通过 `allDocuments()` 遍历同源 iframe 定位习题文档。
 - **进度与队列**：`localStorage` 键 `yuketang-question-exporter:v1:<courseId>`。下载时按 `state.queue` 顺序输出 `chapters`。`queueMode` 决定“导出当前章”完成后是否继续队列下一章：手动单章默认只导本章，但在队列中断恢复时 `shouldResumeQueue` 保留原 `queueMode`；跨章跳转可能整页 `location.assign` 到 `entry.url` 或 `state.returnUrl`，重载后靠 1.2 秒后的自动恢复分支根据当前 pathname（目录页还是习题页）接着走。
 - **目录来源**：旧版 `.unfinished-study__item`（注意 `tab=unfinished` 只含未完成条目，全课程要切到全量/学习内容目录）；新版在同源 `studycontent` iframe 的 `.leaf-detail` 上读 Vue 组件私有属性 `row.__vue__?.$parent?.$props?.leafData`（`leaf_type: 6` 作业、`5` 考试，图标 class、DOM 标题、`id`/`chapter_id` 必须互相印证，锁定或隐藏条目报错）。考试默认不导，需勾选“包含考试”。
 - **核验与跨课程保护**：`checkSafety` 用 `rectIntersectsViewport` 判断安全核验是否真实可见（屏幕外预置的核验容器不算），可见时抛 `VerificationRequired` 由 `execute` 循环进入 `waitForVerification`（不自动操作核验，人工完成后自动恢复）。`setInterval` 每 500 ms 检查 pathname 是否离开初始课程；SPA 无刷新跨课程时中止任务、保存 `running:false` 并禁用导出/下载/清空，要求刷新重新初始化。
+- **考试导出支持（0.4.7 起）**：支持考试系统独立域名 `https://examination.xuetangx.com/exam/<examId>`（点击“开始答题”后新开的顶层标签页，title 为 `考试系统`）。`routeFromPath` 对该路由返回 `{ page: 'exam', courseId: null, examId }`；课程号与试卷标题来自页面 Vuex：`document.querySelector('#app').__vue__.$store.state.coverInfo.classroom_id` 与 `paperName`，由共享纯函数 `ExporterCore.examMetaFromStore` 与 DOM `.header-title` 交叉核对。考试试卷整卷一次性渲染在 `.exam-main--content` 下的多个 `.subject-item` 中（注意左侧答题卡数字按钮也叫 `.subject-item`，但在 `ul.subject-list` 内，必须用容器限定）；题干是明文 `h4.exam-font`（`findStem` 已支持），无加密字体，选项为旧版 `ul.list-unstyled-radio` / `list-unstyled-checkbox`。
+  - **选项乱序大坑**：考试选项 `input.value` 是后端原始字母（Vuex `Options[].key`），学生看到的字母是 `.radioInput` 文本（`Options[].showKey`），两者顺序不同！因此导出器与习题助手都**优先取 `.radioInput,.checkboxInput` 文本字母**（`ExporterCore.optionLetter`；判断题仍按 `input.value` 的 `true/false` 映射 A/B，图标 `<i>` 没有文字）。平台后端 `answer_problem` 接口提交的 `result` 数组用的是后端 `key`（`input.value`）。
+  - **考试导出流程**：`runExam` 在考试页显示“导出本考试（只读）”按钮，只读遍历全部 `.exam-main--content .subject-item`，严格校验题号连续与显示字母 A..连续，章节 `type: '考试'`、标题取 `.header-title`（如“期末考试”），localStorage 键带 `:exam:<examId>` 后缀。考试没有单题提交/判分，`hasSubmit` 为假时 `submissionStatus: 'unsubmitted'`、`answerSource: 'missing'`。绝不点击选项、绝不点击 `.tosubmit`（交卷按钮）、不调用 `location.assign` 跳转队列。AI 作答后用 `json-to-bank` 生成 `"期末考试"` 键并**作为新键合并进**已有 `src/banks/<课程ID>.js` 的 `banks["<ID>"] = { ... }` 对象（切勿用单章考试 JSON 加 `--force` 直接覆盖 `src/banks/<课程ID>.js`，否则会抹掉该课程已有的作业章节；且构建器禁止同一课程出现两个 bank 文件）。
+  - **考后升级来源**：成绩/正确答案在截止时间或教师设置公布前平台不下发（Vuex `Answer` 为空、`showAnswer: false`）。未公布前考试 bank 条目必须保持 `备注: "ai"`、归档 `answerSource: "ai"`。待平台公布答案后，需以真实交卷后/成绩公布后的考试页面 DOM 为准核对导出器读取逻辑（目前仅按 `hasSubmit` 把已选项读为 `submittedAnswer` 并解析 `.problem-remark`，未在真实成绩公布页验证过），再二次只读导出并用平台来源（`revealed`/`correct-submission`）逐题覆盖升级。
 
 ## 视频连播脚本注意点
 

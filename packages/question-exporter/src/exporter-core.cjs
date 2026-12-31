@@ -60,7 +60,42 @@ const ExporterCore = (() => {
     if (standard) return standard;
     const problemCommon = body.querySelector('.problem-common__body');
     if (problemCommon) return problemCommon;
+    // 考试系统（examination.xuetangx.com）题干使用明文 h4.exam-font。
+    const examStem = body.querySelector('h4.exam-font');
+    if (examStem) return examStem;
     return type === 'blank' ? body.firstElementChild : null;
+  }
+
+  // 考试存在选项乱序：input.value 是后端原始字母，.radioInput/.checkboxInput 文本才是学生看到的字母。
+  // 判断题 input.value 为 true/false，对应 A（正确）/B（错误）。
+  function optionLetter(type, letterText, inputValue) {
+    if (type === 'judge') {
+      const mapped = { true: 'A', false: 'B' }[inputValue];
+      if (!mapped) throw new Error('无法确认判断题的正误选项，已停止。');
+      return mapped;
+    }
+    const shown = String(letterText || '').trim().toUpperCase();
+    if (/^[A-Z]$/.test(shown)) return shown;
+    const raw = String(inputValue || '').toUpperCase();
+    return /^[A-Z]$/.test(raw) ? raw : '';
+  }
+
+  function examMetaFromStore(storeState, headerTitle) {
+    if (!storeState || typeof storeState !== 'object') throw new Error('未读取到考试页面 Vuex 状态，已停止。');
+    const courseId = String(storeState.coverInfo?.classroom_id ?? '');
+    if (!/^\d+$/.test(courseId)) throw new Error('无法从考试状态确认课程 ID（classroom_id），已停止。');
+    const storeTitle = cleanText(storeState.paperName || storeState.coverInfo?.title || '');
+    const domTitle = cleanText(headerTitle);
+    if (!domTitle || (storeTitle && storeTitle !== domTitle)) {
+      throw new Error(`考试标题不一致（状态“${storeTitle}”/页面“${domTitle}”），已停止。`);
+    }
+    const expectedCount = Number(storeState.coverInfo?.problem_count || 0);
+    return {
+      courseId,
+      title: domTitle,
+      expectedCount: Number.isInteger(expectedCount) && expectedCount > 0 ? expectedCount : 0,
+      hasSubmit: Boolean(storeState.hasSubmit),
+    };
   }
 
   function parseChoiceAnswer(value) {
@@ -118,12 +153,15 @@ const ExporterCore = (() => {
     if (match) return { page: 'exercise', courseId: match[1], exerciseId: match[2], frame: true };
     match = pathname.match(/^(?:\/v2\/web)?\/studentLog\/(\d+)\/?$/);
     if (match) return { page: 'list', courseId: match[1] };
+    // 考试试卷页 URL 不含课程号，courseId 由 examMetaFromStore 从页面 Vuex 状态读取。
+    match = pathname.match(/^\/exam\/(\d+)\/?$/);
+    if (match) return { page: 'exam', courseId: null, examId: match[1] };
     return null;
   }
 
   function routeMatchesCourse(pathname, courseId) {
     const route = routeFromPath(pathname);
-    return Boolean(route && route.courseId === String(courseId));
+    return Boolean(route && route.courseId && route.courseId === String(courseId));
   }
 
   function exerciseRoute(pathname) {
@@ -197,11 +235,13 @@ const ExporterCore = (() => {
     blankSubmission,
     cleanText,
     decodeText,
+    examMetaFromStore,
     exerciseRoute,
     findStem,
     grade,
     imageMarkdown,
     isRedundantLoadingImage,
+    optionLetter,
     parseBlankAnswers,
     parseChoiceAnswer,
     parseHeader,

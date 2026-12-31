@@ -12,6 +12,9 @@ test('识别目录、工作区和习题 iframe 路由', () => {
     page: 'exercise', courseId: '33556364', exerciseId: '90399782', frame: true,
   });
   assert.equal(core.routeFromPath('/other/page'), null);
+  assert.deepEqual(core.routeFromPath('/exam/4595038'), { page: 'exam', courseId: null, examId: '4595038' });
+  assert.deepEqual(core.routeFromPath('/exam/4595038/'), { page: 'exam', courseId: null, examId: '4595038' });
+  assert.equal(core.routeMatchesCourse('/exam/4595038', '33556364'), false);
   assert.equal(core.routeMatchesCourse('/v2/web/studentLog/33451874', '33451874'), true);
   assert.equal(core.routeMatchesCourse('/v2/web/studentLog/33556364', '33451874'), false);
   assert.equal(core.routeMatchesCourse('/other/page', '33451874'), false);
@@ -80,6 +83,33 @@ test('新版题目使用 problem-common__body 作为题干容器', () => {
   };
   assert.equal(core.findStem(body, 'single'), modern);
   assert.equal(core.findStem(body, 'blank'), modern);
+});
+
+test('考试题干支持 h4.exam-font，选项字母优先取页面显示字母以兼容乱序', () => {
+  const examStem = { id: 'exam-stem' };
+  const body = { querySelector: selector => (selector === 'h4.exam-font' ? examStem : null) };
+  assert.equal(core.findStem(body, 'single'), examStem);
+  assert.equal(core.findStem(body, 'judge'), examStem);
+
+  // 考试乱序示例：显示字母 A 的 input.value 为 B。
+  assert.equal(core.optionLetter('single', '\n A \n', 'B'), 'A');
+  assert.equal(core.optionLetter('multiple', 'E', 'C'), 'E');
+  assert.equal(core.optionLetter('single', '', 'D'), 'D');
+  assert.equal(core.optionLetter('judge', '', 'true'), 'A');
+  assert.equal(core.optionLetter('judge', '', 'false'), 'B');
+  assert.throws(() => core.optionLetter('judge', '', 'yes'), /判断题/);
+});
+
+test('考试元数据核对 Vuex classroom_id、paperName 与页面标题一致', () => {
+  const meta = core.examMetaFromStore({
+    paperName: '期末考试',
+    hasSubmit: false,
+    coverInfo: { classroom_id: 33556364, title: '期末考试', problem_count: 25 },
+  }, ' 期末考试 ');
+  assert.deepEqual(meta, { courseId: '33556364', title: '期末考试', expectedCount: 25, hasSubmit: false });
+  assert.throws(() => core.examMetaFromStore({ paperName: '期中', coverInfo: { classroom_id: 33556364, title: '期中' } }, '期末考试'), /标题不一致/);
+  assert.throws(() => core.examMetaFromStore({ paperName: '期末考试', coverInfo: {} }, '期末考试'), /课程 ID/);
+  assert.throws(() => core.examMetaFromStore(null, '期末考试'), /Vuex/);
 });
 
 test('图片题干和选项保留为可校验的 Markdown 图片链接', () => {
