@@ -20,6 +20,8 @@ function createHarness(source) {
     grades: ['未提交'],
     active: 1,
     route: { page: 'exercise', courseId: 'course', exerciseId: 'exercise' },
+    challengePresent: false,
+    onSolve: null,
     onSleep: null,
   };
   const context = vm.createContext({
@@ -27,6 +29,17 @@ function createHarness(source) {
     location: { pathname: '/course/exercise' },
     routeFromPath: () => state.route,
     pageInterrupted: () => state.interrupted,
+    allDocuments: () => [{}],
+    findRiskChallenge: () => (state.challengePresent ? { host: { isConnected: true } } : null),
+    solveRiskChallenge: async challenge => {
+      assert.equal(challenge.host.isConnected, true);
+      const callsBefore = state.solveCalls || 0;
+      state.solveCalls = callsBefore + 1;
+      if (state.onSolve) return state.onSolve(state, callsBefore);
+      state.interrupted = false;
+      state.challengePresent = false;
+      return true;
+    },
     orders: () => state.grades.map((result, index) => ({
       grade: result,
       dataset: { order: String(index + 1) },
@@ -139,5 +152,51 @@ test('通用中断恢复使用同一运行上下文，阻断消失后继续', as
     state.interrupted = true;
     state.onSleep = current => { current.route = { ...current.route, exerciseId: 'other' }; };
     await assert.rejects(recovery.assistWithRecovery(createRun()), /课程或习题已改变/);
+  });
+
+  await test('风控轨迹弹窗出现时自动解题并在通过后恢复作答', async () => {
+    const { state, context, recovery } = createHarness(source);
+    const run = createRun();
+    let assistCalls = 0;
+    context.assist = async () => {
+      assistCalls++;
+      if (assistCalls === 1) {
+        state.interrupted = true;
+        state.challengePresent = true;
+        const error = new Error('页面操作被临时打断');
+        error.recoverable = true;
+        throw error;
+      }
+    };
+    await recovery.assistWithRecovery(run);
+    assert.equal(state.solveCalls, 1);
+    assert.equal(assistCalls, 2);
+  });
+
+  await test('同一弹窗连续自动尝试上限为 2 次，超过后转为等待人工完成', async () => {
+    const { state, context, recovery } = createHarness(source);
+    const run = createRun();
+    let assistCalls = 0;
+    context.assist = async () => {
+      assistCalls++;
+      if (assistCalls === 1) {
+        state.interrupted = true;
+        state.challengePresent = true;
+        const error = new Error('页面操作被临时打断');
+        error.recoverable = true;
+        throw error;
+      }
+    };
+    state.onSolve = current => current.solveCalls <= 2;
+    state.onSleep = current => {
+      if (!current.manualDone && current.solveCalls >= 2 && current.now >= 1500) {
+        current.manualDone = true;
+        current.interrupted = false;
+        current.challengePresent = false;
+      }
+    };
+    await recovery.assistWithRecovery(run);
+    assert.equal(state.solveCalls, 2, '自动尝试两次失败后不得继续消耗平台核验次数');
+    assert.equal(assistCalls, 2);
   });
 });

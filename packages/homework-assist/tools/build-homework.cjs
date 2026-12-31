@@ -20,8 +20,14 @@ function buildHomeworkAssist(root = path.resolve(packageRoot, '../..')) {
     return source.trim();
   });
   const withBanks = template.replace(marker, () => snippets.join('\n\n'));
+  const solverMarker = '/*__RISK_CHALLENGE__*/';
+  if (!withBanks.includes(solverMarker)) throw new Error('习题助手模板缺少安全核验模块占位符。');
+  const withSolver = withBanks.replace(
+    solverMarker,
+    () => fs.readFileSync(path.join(packageRoot, 'src', 'risk-challenge.cjs'), 'utf8'),
+  );
   const assets = loadFontAssets();
-  const output = injectFontAssets(withBanks, assets);
+  const output = injectFontAssets(withSolver, assets);
   const outputDirectory = path.join(root, 'dist');
   fs.mkdirSync(outputDirectory, { recursive: true });
   const outputPath = path.join(outputDirectory, 'yuketang-homework-assist.user.js');

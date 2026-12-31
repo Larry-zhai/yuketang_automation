@@ -7,7 +7,7 @@ const sourcePath = path.join(root, 'dist/yuketang-homework-assist.user.js');
 const outputPath = path.join(root, '.playwright-mcp/homework-assist-browser-test.js');
 const source = fs.readFileSync(sourcePath, 'utf8');
 const testHostId = 'ykt-homework-assist-test';
-const hook = `  window.__yktHomeworkTest = { banks, locate, waitForLocate, showQuestion, prepareChoice, prepareBlank, assist, assistWithRecovery, waitForRecovery, pageInterrupted, controls, orders, grade, findSubmitButton, questionBox,
+const hook = `  window.__yktHomeworkTest = { banks, locate, waitForLocate, showQuestion, prepareChoice, prepareBlank, assist, assistWithRecovery, waitForRecovery, pageInterrupted, findRiskChallenge, solveRiskChallenge, controls, orders, grade, findSubmitButton, questionBox,
     status: () => ({ status: document.querySelector('#${testHostId}').shadowRoot.querySelector('[role=status]').textContent, detail: document.querySelector('#${testHostId}').shadowRoot.querySelector('[data-detail]').textContent }) };
 `;
 const instrumented = source.replace(

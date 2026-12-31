@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         雨课堂本讲习题助手
 // @namespace    yuketang-homework-assist
-// @version      2.0.6
-// @description  按课程和章节匹配内嵌题库，支持单选、多选、判断和填空；主观题停止，确认答案后自动提交
+// @version      2.1.0
+// @description  按课程和章节匹配内嵌题库，支持单选、多选、判断和填空；主观题停止；遇到轨迹安全核验自动解题并继续
 // @match        https://www.yuketang.cn/ai-workspace/lms-graph/*/exercise/*
 // @match        https://www.yuketang.cn/v2/web/ai-workspace/lms-graph/*/exercise/*
 // @match        https://www.yuketang.cn/v2/web/iframe-exercise/*/*
@@ -418,6 +418,9 @@
 
   /*__FONT_CONTEXT__*/
 
+  /*__RISK_CHALLENGE__*/
+
+  const { findChallenge: findRiskChallenge, solve: solveRiskChallenge } = RiskChallengeSolver;
   const FONT_MAPS = /*__FONT_MAPS__*/{};
   const FONT_PROFILE = /*__FONT_PROFILE__*/null;
   const { exerciseRoute, findStem, parseHeader, routeFromPath } = ExporterCore;
@@ -584,6 +587,8 @@
 
   function pageInterrupted() {
     for (const doc of allDocuments()) {
+      // 轨迹安全核验绘制在 Shadow DOM 的 canvas 内，外层宿主无尺寸，按普通选择器和文字无法识别。
+      if (findRiskChallenge(doc)) return true;
       const overlays = doc.querySelectorAll('[role=dialog], [role=alertdialog], [aria-modal=true], .el-message-box__wrapper, .el-dialog__wrapper, iframe');
       for (const el of overlays) {
         const rect = el.getBoundingClientRect();
@@ -974,8 +979,9 @@
     let initialProgress = progressSignature(run);
     let sawInterruption = pageInterrupted();
     let clearSince = 0;
+    let autoTries = 0;
     status.textContent = '页面操作被临时打断，等待页面恢复后自动继续。';
-    detail.textContent = '恢复等待期间不会点击页面；如需人工处理，请完成后保持本页打开。也可以点击“停止”。';
+    detail.textContent = '恢复等待期间除自动尝试轨迹安全核验外不会点击页面；其他阻断如需人工处理，请完成后保持本页打开，也可以点击“停止”。';
     for (;;) {
       run.signal.throwIfAborted();
       const route = routeFromPath(location.pathname);
@@ -984,6 +990,41 @@
       }
       const interrupted = pageInterrupted();
       sawInterruption ||= interrupted;
+      if (!interrupted) autoTries = 0;
+      else {
+        clearSince = 0;
+        const challenge = allDocuments().map(doc => findRiskChallenge(doc)).find(Boolean) || null;
+        if (challenge && autoTries < 2) {
+          autoTries += 1;
+          status.textContent = '检测到安全核验，正在自动完成轨迹核验…';
+          detail.textContent = `第 ${autoTries} 次自动尝试，通过后自动继续本讲剩余题目。`;
+          try {
+            await solveRiskChallenge(challenge, {
+              signal: run.signal,
+              isContextValid: () => {
+                const current = routeFromPath(location.pathname);
+                return current?.page === 'exercise' && current.courseId === run.courseId
+                  && current.exerciseId === run.exerciseId;
+              },
+            });
+          } catch (error) {
+            run.signal.throwIfAborted();
+          }
+          initialProgress = progressSignature(run);
+          if (!pageInterrupted()) {
+            await sleep(200);
+            continue;
+          }
+          // 未通过时平台可能重绘点位，下一轮循环重新读取画布圆心再试。
+          status.textContent = '本次轨迹核验未通过，正在准备重试…';
+          await sleep(400);
+          continue;
+        }
+        if (challenge) {
+          status.textContent = '自动核验未通过，请手动完成安全核验，完成后将自动继续。';
+          detail.textContent = '请在本页弹窗中手动完成轨迹核验；也可以点击“停止”结束本讲任务。';
+        }
+      }
       const progress = progressSignature(run);
       if (!interrupted && progress) {
         if (!initialProgress) {
