@@ -25,6 +25,30 @@ function choice(type, order, correctAnswer, answerSource, stem = `题干 ${order
   };
 }
 
+function blank(order, correctAnswer, answerSource, stem = '包含 [填空1] 和 [填空2] 的题干') {
+  return {
+    order,
+    type: 'blank',
+    stem,
+    options: [],
+    blankCount: 2,
+    correctAnswer,
+    answerSource,
+  };
+}
+
+function subjective(order = 1, correctAnswer = null, answerSource = 'missing') {
+  return {
+    order,
+    type: 'subjective',
+    stem: '请自行论述',
+    options: [],
+    blankCount: 0,
+    correctAnswer,
+    answerSource,
+  };
+}
+
 function document(questions, title = '第一讲:习题') {
   return {
     format: 'yuketang-question-bank',
@@ -111,6 +135,13 @@ test('二次导出版可以只包含部分章节和题目', () => {
   assert.equal(stats.fromSecondExport, 1);
 });
 
+test('AI 作答版的页面题号必须从 1 开始连续', () => {
+  const doc = document([choice('single', 2, 'A', 'ai')]);
+  assert.throws(() => buildBank(doc), /题号不连续/);
+  const reordered = document([choice('single', 1, 'A', 'ai'), choice('single', 3, 'B', 'ai')]);
+  assert.throws(() => buildBank(reordered), /题号不连续/);
+});
+
 test('题干或选项不一致时停止合并，避免答案错题', () => {
   const ai = document([choice('single', 1, 'A', 'ai', '原题干')]);
   const changedStem = document([choice('single', 1, 'B', 'revealed', '改过的题干')]);
@@ -135,16 +166,64 @@ test('课程、章节和题号必须匹配', () => {
   assert.throws(() => buildBank(ai, extraQuestion), /在 AI 作答版中不存在/);
 });
 
-test('不支持的题型和无效答案明确停止', () => {
-  const blank = document([{
-    order: 1,
-    type: 'blank',
-    stem: '填空 [填空1]',
-    options: [],
-    correctAnswer: [{ blank: 1, answer: '答案' }],
-    answerSource: 'ai',
-  }]);
-  assert.throws(() => buildBank(blank), /只支持单选、多选和判断/);
+test('填空题保留逐空答案和 AI 标注，二次导出平台答案优先', () => {
+  const ai = document([blank(1, [
+    { blank: 1, answer: '  AI甲  ' },
+    { blank: 2, answer: 'AI乙' },
+  ], 'ai')]);
+  const exported = document([blank(1, [
+    { blank: 1, answer: '平台甲' },
+    { blank: 2, answer: '平台乙' },
+  ], 'revealed')]);
+  const aiOnly = buildBank(ai);
+  assert.deepEqual(aiOnly.bank['第一讲'][0], [
+    '填', '包含 [填空1] 和 [填空2] 的题干', [],
+    [{ blank: 1, answer: 'AI甲' }, { blank: 2, answer: 'AI乙' }], 'ai',
+  ]);
+  const merged = buildBank(ai, exported);
+  assert.deepEqual(merged.bank['第一讲'][0][3], [
+    { blank: 1, answer: '平台甲' },
+    { blank: 2, answer: '平台乙' },
+  ]);
+  assert.equal(merged.bank['第一讲'][0][4], '');
+  assert.equal(merged.stats.fromSecondExport, 1);
+});
+
+test('填空缺答案可以生成待核占位，但编号、数量和空答案必须有效', () => {
+  const missing = buildBank(document([blank(1, null, 'missing')]));
+  assert.equal(missing.bank['第一讲'][0][3], '');
+  assert.match(missing.bank['第一讲'][0][4], /缺少答案/);
+  const wrongCount = document([blank(1, [{ blank: 1, answer: '甲' }], 'ai')]);
+  assert.throws(() => buildBank(wrongCount), /长度必须等于 blankCount/);
+  const skipped = document([blank(1, [
+    { blank: 1, answer: '甲' },
+    { blank: 3, answer: '乙' },
+  ], 'ai')]);
+  assert.throws(() => buildBank(skipped), /从 1 开始连续编号/);
+  const empty = document([blank(1, [
+    { blank: 1, answer: '甲' },
+    { blank: 2, answer: '   ' },
+  ], 'ai')]);
+  assert.throws(() => buildBank(empty), /答案为空/);
+  const multiline = document([blank(1, [
+    { blank: 1, answer: '甲' },
+    { blank: 2, answer: '乙\n丙' },
+  ], 'ai')]);
+  assert.throws(() => buildBank(multiline), /不能包含换行/);
+});
+
+test('主观题只生成人工作答停止占位，不接受 AI 自动答案', () => {
+  const { bank, stats } = buildBank(document([subjective()]));
+  assert.deepEqual(bank['第一讲'][0], [
+    '主', '请自行论述', [], '', '主观题请自行作答；习题助手不会填写或提交。',
+  ]);
+  assert.equal(stats.pending, 1);
+  assert.throws(() => buildBank(document([subjective(1, 'AI 代写', 'ai')])), /主观题.*不接受 AI/);
+});
+
+test('不支持的题型和无效选择题答案明确停止', () => {
+  const unsupported = document([{ ...choice('single', 1, 'A', 'ai'), type: 'unknown' }]);
+  assert.throws(() => buildBank(unsupported), /题型 unknown 不受支持/);
   assert.throws(
     () => buildBank(document([choice('single', 1, 'AB', 'ai')])),
     /单选题.*只能有一个/,
@@ -159,15 +238,15 @@ test('不支持的题型和无效答案明确停止', () => {
   );
 });
 
-test('输出是可执行的 const bank JavaScript 片段', () => {
-  const { bank } = buildBank(document([
+test('输出是可执行的按课程注册 banks JavaScript 片段', () => {
+  const { bank, courseId } = buildBank(document([
     choice('multiple', 1, 'CA', 'ai', '包含“引号”和\\路径'),
   ]));
-  const output = serializeBank(bank);
-  const evaluated = new Function(`${output}\nreturn bank;`)();
-  assert.deepEqual(evaluated, bank);
-  assert.equal(evaluated['第一讲'][0][3], 'AC');
-  assert.match(output, /^const bank = \{/);
+  const output = serializeBank(bank, courseId);
+  const evaluated = new Function(`const banks = {};\n${output}\nreturn banks;`)();
+  assert.deepEqual(evaluated[courseId], bank);
+  assert.equal(evaluated[courseId]['第一讲'][0][3], 'AC');
+  assert.match(output, /^banks\["12345"\] = \{/);
 });
 
 test('命令行生成文件，默认不覆盖已有文件', () => {

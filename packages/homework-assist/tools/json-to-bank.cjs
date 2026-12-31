@@ -5,6 +5,8 @@ const TYPES = {
   single: '单',
   multiple: '多',
   judge: '判',
+  blank: '填',
+  subjective: '主',
 };
 const PLATFORM_SOURCES = new Set(['revealed', 'correct-submission']);
 const SOURCES = new Set([...PLATFORM_SOURCES, 'ai', 'missing']);
@@ -75,10 +77,16 @@ function readAnswer(chapter, question, label) {
 function validateSupportedQuestion(chapter, question) {
   const where = questionLabel(chapter, question);
   if (!TYPES[question.type]) {
-    fail(`${where}的题型 ${question.type} 不受当前习题助手支持；目前只支持单选、多选和判断。`);
+    fail(`${where}的题型 ${question.type} 不受支持；可转换单选、多选、判断、填空，并为主观题生成停止占位。`);
   }
   if (typeof question.stem !== 'string' || !question.stem.trim()) fail(`${where}题干为空。`);
-  if (!Array.isArray(question.options) || !question.options.length) fail(`${where}选项为空。`);
+  if (!Array.isArray(question.options)) fail(`${where}缺少选项数组。`);
+  const choice = ['single', 'multiple', 'judge'].includes(question.type);
+  if (choice && !question.options.length) fail(`${where}选项为空。`);
+  if (!choice && question.options.length) fail(`${where}不是选择题，选项数组必须为空。`);
+  if (question.type === 'blank' && (!Number.isInteger(question.blankCount) || question.blankCount < 1)) {
+    fail(`${where}缺少有效的 blankCount。`);
+  }
   question.options.forEach((option, index) => {
     const expectedLetter = String.fromCharCode(65 + index);
     if (!option || option.letter !== expectedLetter || typeof option.text !== 'string' || !option.text.trim()) {
@@ -106,10 +114,32 @@ function normalizeChoiceAnswer(chapter, question, answer) {
   return letters.sort().join('');
 }
 
+function normalizeBlankAnswer(chapter, question, answer) {
+  const where = questionLabel(chapter, question);
+  if (!Array.isArray(answer) || answer.length !== question.blankCount) {
+    fail(`${where}的答案数组长度必须等于 blankCount（${question.blankCount}）。`);
+  }
+  return answer.map((entry, index) => {
+    if (!entry || entry.blank !== index + 1 || typeof entry.answer !== 'string') {
+      fail(`${where}的填空答案必须从 1 开始连续编号，并包含字符串答案。`);
+    }
+    if (/[\r\n]/.test(entry.answer)) fail(`${where}的填空 ${index + 1} 答案不能包含换行。`);
+    const text = entry.answer.normalize('NFKC').replace(/\u00a0/g, ' ').replace(/[\t ]+/g, ' ').trim();
+    if (!text) fail(`${where}的填空 ${index + 1} 答案为空。`);
+    return { blank: index + 1, answer: text };
+  });
+}
+
+function normalizeAnswer(chapter, question, answer) {
+  return question.type === 'blank' ?
+    normalizeBlankAnswer(chapter, question, answer) : normalizeChoiceAnswer(chapter, question, answer);
+}
+
 function assertSameQuestion(aiChapter, aiQuestion, exportChapter, exportQuestion) {
   const where = questionLabel(aiChapter, aiQuestion);
   if (aiQuestion.type !== exportQuestion.type ||
       normalizeText(aiQuestion.stem) !== normalizeText(exportQuestion.stem) ||
+      (aiQuestion.blankCount || 0) !== (exportQuestion.blankCount || 0) ||
       aiQuestion.options.length !== exportQuestion.options.length ||
       aiQuestion.options.some((option, index) => {
         const other = exportQuestion.options[index];
@@ -152,20 +182,26 @@ function buildBank(aiDocument, exportedDocument = null) {
     const exportedChapter = exported?.chapters.get(String(chapter.exerciseId || chapter.key));
     const entries = [];
     for (const question of questions.values()) {
+      if (question.order !== entries.length + 1) fail(`${questionLabel(chapter, question)}题号不连续，不能按页面题号生成题库。`);
       validateSupportedQuestion(chapter, question);
       const exportedQuestion = exportedChapter?.questions.get(question.order);
       if (exportedQuestion) {
+        validateSupportedQuestion(exportedChapter.chapter, exportedQuestion);
         assertSameQuestion(chapter, question, exportedChapter.chapter, exportedQuestion);
       }
       const aiAnswer = readAnswer(chapter, question, 'AI 作答版');
+      if (question.type === 'subjective' && aiAnswer.source !== 'missing') {
+        fail(`${questionLabel(chapter, question)}是主观题，不接受 AI 或平台答案作为自动作答内容。`);
+      }
       const exportAnswer = exportedQuestion ?
         readAnswer(exportedChapter.chapter, exportedQuestion, '二次导出版') : null;
-      const useExport = exportAnswer && PLATFORM_SOURCES.has(exportAnswer.source);
+      const useExport = question.type !== 'subjective' && exportAnswer && PLATFORM_SOURCES.has(exportAnswer.source);
       const selected = useExport ? exportAnswer : aiAnswer;
       let answer = '';
-      let note = '缺少答案，需 AI 作答或人工核实。';
-      if (selected.source !== 'missing') {
-        answer = normalizeChoiceAnswer(chapter, question, selected.answer);
+      let note = question.type === 'subjective' ?
+        '主观题请自行作答；习题助手不会填写或提交。' : '缺少答案，需 AI 作答或人工核实。';
+      if (question.type !== 'subjective' && selected.source !== 'missing') {
+        answer = normalizeAnswer(chapter, question, selected.answer);
         note = selected.source === 'ai' ? 'ai' : '';
         if (selected.source === 'ai') stats.ai += 1;
         else stats.platformVerified += 1;
@@ -186,15 +222,16 @@ function buildBank(aiDocument, exportedDocument = null) {
     stats.chapters += 1;
   }
 
-  return { bank, stats };
+  return { bank, courseId: ai.courseId, stats };
 }
 
-function serializeBank(bank) {
+function serializeBank(bank, courseId) {
+  if (!/^\d+$/.test(String(courseId || ''))) fail('序列化 banks 片段需要有效的数字课程 ID。');
   const chapters = Object.entries(bank).map(([lesson, questions]) => {
     const entries = questions.map(question => `    ${JSON.stringify(question)}`).join(',\n');
     return `  ${JSON.stringify(lesson)}: [\n${entries}\n  ]`;
   });
-  return `const bank = {\n${chapters.join(',\n')}\n};\n`;
+  return `banks[${JSON.stringify(String(courseId))}] = {\n${chapters.join(',\n')}\n};\n`;
 }
 
 function parseArguments(argv) {
@@ -224,9 +261,9 @@ function main(argv = process.argv.slice(2)) {
   }
   const aiDocument = JSON.parse(fs.readFileSync(aiPath, 'utf8'));
   const exportedDocument = exportPath ? JSON.parse(fs.readFileSync(exportPath, 'utf8')) : null;
-  const { bank, stats } = buildBank(aiDocument, exportedDocument);
+  const { bank, courseId, stats } = buildBank(aiDocument, exportedDocument);
   fs.mkdirSync(path.dirname(path.resolve(outputPath)), { recursive: true });
-  fs.writeFileSync(outputPath, serializeBank(bank));
+  fs.writeFileSync(outputPath, serializeBank(bank, courseId));
   console.log(
     `已生成 ${outputPath}：${stats.chapters} 章、${stats.questions} 题；` +
     `平台验证 ${stats.platformVerified}，AI 待核对 ${stats.ai}，待核 ${stats.pending}；` +

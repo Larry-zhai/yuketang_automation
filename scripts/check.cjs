@@ -1,11 +1,20 @@
 const path = require('node:path');
+const fs = require('node:fs');
 const { spawnSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
+const bankDirectory = path.join(root, 'packages/homework-assist/src/banks');
+const bankFiles = fs.existsSync(bankDirectory) ? fs.readdirSync(bankDirectory)
+  .filter(file => file.endsWith('.js'))
+  .sort()
+  .map(file => path.join('packages/homework-assist/src/banks', file)) : [];
 const files = [
   'packages/video/src/yuketang-video.user.js',
   'packages/homework-assist/src/yuketang-homework-assist.user.js',
   'packages/homework-assist/tools/json-to-bank.cjs',
+  'packages/homework-assist/tools/build-homework.cjs',
+  'packages/homework-assist/tests/build-browser-fixture.cjs',
+  ...bankFiles,
   'dist/yuketang-video.user.js',
   'dist/yuketang-homework-assist.user.js',
   'scripts/build.cjs',

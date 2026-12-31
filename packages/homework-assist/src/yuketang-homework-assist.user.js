@@ -1,10 +1,11 @@
 // ==UserScript==
 // @name         雨课堂本讲习题助手
 // @namespace    yuketang-homework-assist
-// @version      1.1.1
-// @description  预选本讲参考答案，确认全部选项后自动提交，获全对后再翻题
-// @match        https://www.yuketang.cn/ai-workspace/lms-graph/33311258/exercise/*
-// @match        https://www.yuketang.cn/v2/web/ai-workspace/lms-graph/33311258/exercise/*
+// @version      2.0.6
+// @description  按课程和章节匹配内嵌题库，支持单选、多选、判断和填空；主观题停止，确认答案后自动提交
+// @match        https://www.yuketang.cn/ai-workspace/lms-graph/*/exercise/*
+// @match        https://www.yuketang.cn/v2/web/ai-workspace/lms-graph/*/exercise/*
+// @match        https://www.yuketang.cn/v2/web/iframe-exercise/*/*
 // @run-at       document-idle
 // @noframes
 // @grant        none
@@ -13,8 +14,10 @@
 (() => {
   'use strict';
 
-  // bank 是唯一权威题库数据；人工校核参考 docs/question-banks/ 对应课程 JSON。
-  const bank = {
+  // banks 按课程 ID 和章节标题注册，是唯一权威题库数据；JSON 仅用于校核和共享。
+  // 转换器输出 banks["课程ID"] = {...} 片段，追加到本对象之后即可注册新课程。
+  const banks = {
+    "33311258": {
     "第一讲": [
       ["单","1938年，历史学家蒋廷黻在哪部著作的开篇总论中提出了著名的“蒋廷黻之问”？",["《建国方略》","《中国共产党历史》","《中国近代史》","《关于进一步全面深化改革的决定》"],"C",""],
       ["单","称赞中国式现代化为全球南方提供了独特且日益契合的框架的斯蒂芬·恩代格瓦，是哪个国家的智库负责人？",["肯尼亚","南非","尼日利亚","埃及"],"A",""],
@@ -404,14 +407,26 @@
       ["判","习近平新时代中国特色社会主义思想是推进中国式现代化的根本遵循。（　）",["正确","错误"],"A",""],
       ["判","中国式现代化打破了“现代化等于西方化”的迷思，创造了人类文明新形态。（　）",["正确","错误"],"A",""]
     ]
+    }
   };
 
-  const course = /^(?:\/v2\/web)?\/ai-workspace\/lms-graph\/33311258\/exercise\/(\d+)\/?$/;
-  const exercise = /^\/v2\/web\/iframe-exercise\/33311258\/(\d+)\/?$/;
-  const orderSelector = '.problems-aside .J_order[data-order]';
-  const questionSelector = '.problem-box .container-problem .subject-item';
+  /*__COURSE_BANKS__*/
+
+  /*__EXPORTER_CORE__*/
+
+  /*__SFNT_CODEC__*/
+
+  /*__FONT_CONTEXT__*/
+
+  const FONT_MAPS = /*__FONT_MAPS__*/{};
+  const FONT_PROFILE = /*__FONT_PROFILE__*/null;
+  const { exerciseRoute, findStem, parseHeader, routeFromPath } = ExporterCore;
+  const orderSelector = '.problems-aside .J_order[data-order], .student-answer-card .J_order[data-order]';
+  const questionSelector = '.problem-box .container-problem .subject-item, .container-problem .subject-item';
+  const typeNames = { single: '单', multiple: '多', judge: '判', blank: '填', subjective: '主' };
   const hostId = 'ykt-homework-assist';
-  if (!course.test(location.pathname) || document.getElementById(hostId)) return;
+  const initialRoute = routeFromPath(location.pathname);
+  if (initialRoute?.page !== 'exercise' || document.getElementById(hostId)) return;
 
   const host = document.createElement('aside');
   host.id = hostId;
@@ -419,14 +434,14 @@
   shadow.innerHTML = `
     <style>
       :host{position:fixed;bottom:18px;left:18px;z-index:10001;font:14px/1.5 system-ui,sans-serif;color:#17263c}
-      section{box-sizing:border-box;width:min(325px,calc(100vw - 36px));padding:12px 15px;background:white;
+      section{box-sizing:border-box;width:min(350px,calc(100vw - 36px));padding:12px 15px;background:white;
         border:1px solid #b9c9d7;border-radius:10px;box-shadow:0 3px 16px #17263c22}
       p{margin:0 0 8px} [data-detail]{font-size:13px;max-height:20vh;overflow:auto;white-space:pre-line}
       [data-detail]:empty,[hidden]{display:none} button{font:inherit;cursor:pointer;color:white;background:#215c84;
-        border:0;border-radius:5px;padding:5px 12px}
+        border:0;border-radius:5px;padding:5px 12px;margin-right:6px}
     </style>
     <section aria-label="本讲习题助手">
-      <p role="status">自动预选并逐题提交。新答错或半对时暂停，再点“开始本讲”即可继续。</p>
+      <p role="status">按课程和章节匹配题库。支持单选、多选、判断和填空；主观题请自行作答。</p>
       <p data-detail></p>
       <button type="button" data-start>开始本讲</button>
       <button type="button" data-stop hidden>停止</button>
@@ -439,50 +454,165 @@
   let current = null;
 
   const fail = message => { throw new Error(message); };
+  const interrupt = message => {
+    const error = new Error(message);
+    error.recoverable = true;
+    throw error;
+  };
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-  const normalize = value => value.normalize('NFKC').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
+  const normalize = value => String(value || '').normalize('NFKC').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
+  const sameValues = (left, right) => left.length === right.length && left.every((value, index) => value === right[index]);
 
-  function choiceDelayMs(kind) {
-    const minimum = kind === '多' ? 1100 : 800;
-    return minimum + Math.floor(Math.random() * 401);
+  function setStatus(message, explanation = '') {
+    status.textContent = message;
+    if (explanation) detail.textContent = explanation;
+  }
+
+  function allDocuments(root = document) {
+    const output = [];
+    const seen = new Set();
+    function visit(doc) {
+      if (!doc || seen.has(doc)) return;
+      seen.add(doc);
+      output.push(doc);
+      for (const frame of doc.querySelectorAll('iframe')) {
+        try {
+          if (frame.contentDocument && frame.contentWindow?.location.origin === location.origin) visit(frame.contentDocument);
+        } catch { /* 跨域 iframe 不读取。 */ }
+      }
+    }
+    visit(root);
+    return output;
+  }
+
+  const fonts = FontContext.create({
+    allDocuments,
+    core: ExporterCore,
+    codec: ExporterFont,
+    maps: FONT_MAPS,
+    profile: FONT_PROFILE,
+    setStatus,
+    logPrefix: '[雨课堂习题助手]',
+  });
+
+  function lessonFromTitle(title) {
+    const normalized = String(title || '').replace(/[\s：:]/g, '');
+    return normalized.endsWith('习题') ? normalized.slice(0, -2) : normalized;
+  }
+
+  function titleCandidates(doc) {
+    return [
+      ...[...doc.querySelectorAll('.unit-title')].filter(visible).map(element => String(element.textContent || '').trim()),
+      String(doc.title || '').trim(),
+    ].filter(Boolean);
   }
 
   function locate() {
-    const id = location.pathname.match(course)?.[1];
-    if (!id) return null;
-    const embedded = document.querySelector('iframe#ai-workspace-spa')?.contentDocument;
-    for (const parent of [embedded, document]) {
-      if (parent?.location.pathname.match(course)?.[1] !== id) continue;
-      const doc = parent.querySelector('iframe#iframeExerciseId')?.contentDocument;
-      if (doc?.location.pathname.match(exercise)?.[1] !== id) continue;
-      const title = doc.title.replace(/[\s：:]/g, '');
-      const lesson = title.match(/^(第[一二三四五六七八九]讲|结语)习题$/)?.[1];
-      if (bank[lesson]) return { id, parent, doc, lesson, questions: bank[lesson] };
+    const top = routeFromPath(location.pathname);
+    const courseBank = top?.page === 'exercise' ? banks[top.courseId] : null;
+    if (!courseBank) return null;
+    for (const doc of allDocuments()) {
+      const route = doc === document ? top : exerciseRoute(doc.location.pathname);
+      if (!route || route.courseId !== top.courseId || route.exerciseId !== top.exerciseId) continue;
+      if (!doc.querySelector(questionSelector)) continue;
+      const lessons = [...new Set(titleCandidates(doc).map(lessonFromTitle).filter(lesson => lesson && courseBank[lesson]))];
+      if (lessons.length > 1) fail('页面同时出现多个可匹配的章节标题，已停止。');
+      if (!lessons.length) continue;
+      const lesson = lessons[0];
+      return {
+        courseId: top.courseId,
+        exerciseId: top.exerciseId,
+        doc,
+        lesson,
+        questions: courseBank[lesson],
+        font: { fontUrl: null, mapping: null },
+      };
     }
     return null;
   }
 
-  function guard(run) {
-    run.signal.throwIfAborted();
-    const here = locate();
-    if (!here || here.doc !== run.doc || here.lesson !== run.lesson || here.id !== run.id)
-      fail('讲次或页面已改变，已停止。');
-    for (const doc of new Set([document, run.parent, run.doc])) {
+  async function waitForLocate(expectedRoute, signal, timeout = 10000) {
+    const deadline = Date.now() + timeout;
+    for (;;) {
+      signal.throwIfAborted();
+      const route = routeFromPath(location.pathname);
+      if (route?.page !== 'exercise' || route.courseId !== expectedRoute.courseId ||
+          route.exerciseId !== expectedRoute.exerciseId) {
+        fail('课程或习题已改变，已停止。');
+      }
+      const here = locate();
+      if (here) return here;
+      if (Date.now() >= deadline) return null;
+      status.textContent = '正在等待题目和章节标题加载…';
+      await sleep(200);
+    }
+  }
+
+  function visible(element) {
+    if (!element) return false;
+    const view = element.ownerDocument.defaultView;
+    const style = view.getComputedStyle(element);
+    const rect = element.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0 && style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0';
+  }
+
+  function questionBox(doc, required = false) {
+    const boxes = [...doc.querySelectorAll(questionSelector)].filter(visible);
+    if (boxes.length > 1 || (required && boxes.length !== 1)) fail('当前可见题目容器数量不是 1，已停止。');
+    return boxes[0] || null;
+  }
+
+  function questionCovered(doc) {
+    const box = [...doc.querySelectorAll(questionSelector)].find(visible);
+    if (!box) return false;
+    const view = doc.defaultView;
+    const target = box.querySelector('.item-type') || box;
+    const rect = box.getBoundingClientRect();
+    const points = [
+      [rect.left + rect.width / 2, rect.top + Math.min(rect.height / 2, 180)],
+      (() => { const r = target.getBoundingClientRect(); return [r.left + Math.min(r.width / 2, 100), r.top + r.height / 2]; })(),
+    ];
+    for (const [x, y] of points) {
+      if (x < 0 || y < 0 || x >= view.innerWidth || y >= view.innerHeight) continue;
+      const hit = doc.elementFromPoint(x, y);
+      if (!hit || box.contains(hit) || hit.contains(box)) continue;
+      if (hit.closest('#ykt-homework-assist, #ykt-homework-assist-test, #yuketang-question-exporter-host')) continue;
+      return true;
+    }
+    return false;
+  }
+
+  function pageInterrupted() {
+    for (const doc of allDocuments()) {
       const overlays = doc.querySelectorAll('[role=dialog], [role=alertdialog], [aria-modal=true], .el-message-box__wrapper, .el-dialog__wrapper, iframe');
       for (const el of overlays) {
         const rect = el.getBoundingClientRect();
         const style = doc.defaultView.getComputedStyle(el);
         if (!rect.width || !rect.height || style.visibility === 'hidden' || style.opacity === '0') continue;
         const message = [el.title, el.innerText, el.getAttribute('src')].filter(Boolean).join(' ');
-        if (/安全验证|安全识别|人工验证|人机验证|验证码|滑动验证|访问过于频繁|captcha|challenge|\/bframe\b/i.test(message))
-          fail('页面需要验证，已停止。');
+        if (el.matches('[role=dialog], [role=alertdialog], [aria-modal=true], .el-message-box__wrapper, .el-dialog__wrapper') ||
+            /安全验证|安全识别|人工验证|人机验证|验证码|滑动验证|访问过于频繁|captcha|challenge|\/bframe\b/i.test(message)) {
+          return true;
+        }
       }
+      if (questionCovered(doc)) return true;
+    }
+    return false;
+  }
+
+  function guard(run) {
+    run.signal.throwIfAborted();
+    if (pageInterrupted()) interrupt('页面操作被临时打断，等待页面恢复后自动继续。');
+    const here = locate();
+    if (!here || here.doc !== run.doc || here.lesson !== run.lesson ||
+        here.courseId !== run.courseId || here.exerciseId !== run.exerciseId) {
+      fail('课程、习题或章节已改变，已停止。');
     }
   }
 
   function orders(run, allowRedraw = false) {
     const buttons = [...run.doc.querySelectorAll(orderSelector)];
-    if (buttons.length !== run.questions.length || buttons.some((b, i) => +b.dataset.order !== i + 1)) {
+    if (buttons.length !== run.questions.length || buttons.some((button, index) => +button.dataset.order !== index + 1)) {
       if (allowRedraw) return null;
       fail('页面题号与本讲题库不一致，已停止。');
     }
@@ -493,147 +623,267 @@
     if (button.querySelector('.icon-status.half-danger, .text-status.half-danger')) return '半对';
     if (button.querySelector('.icon-status.danger, .text-status.danger')) return '错误';
     if (button.querySelector('.icon-status.success, .text-status.success')) return '全对';
+    // 新版答题卡的 active/primary 可能只表示当前题，不能据此推断已经提交。
+    if (button.closest('.student-answer-card')) return '未提交';
     return button.classList.contains('primary') ? '已提交' : '未提交';
   }
 
   function stopOnWrong(order, result) {
-    fail('第 ' + order + ' 题判为' + result + '，已暂停。再点“开始本讲”可跳过已提交题。');
+    fail(`第 ${order} 题判为${result}，已暂停。再点“开始本讲”可跳过已提交题。`);
+  }
+
+  function choiceRows(body) {
+    const legacy = [...body.querySelectorAll('ul:is(.list-unstyled-radio,.list-unstyled-checkbox) > li')];
+    const modern = [...body.querySelectorAll('ul.problem-common__options > li')];
+    if (legacy.length && modern.length) fail('页面同时存在新旧两套选项，已停止。');
+    return legacy.length ? legacy : modern;
+  }
+
+  function blankControls(box) {
+    return [...box.querySelectorAll('.item-body input.blank-item-dynamic[placeholder="输入答案"]')];
+  }
+
+  async function ensureFont(run, box) {
+    if (!run.font.mapping && box.querySelector('.xuetangx-com-encrypted-font')) {
+      run.font = await fonts.fontContext(run.doc, run.signal);
+    }
   }
 
   async function showQuestion(run, order) {
     const button = orders(run)[order - 1];
     if (!button.classList.contains('active')) button.click();
-    const until = Date.now() + 8000;
+    const until = Date.now() + 12000;
+    let reachedTarget = button.classList.contains('active');
     while (Date.now() < until) {
       guard(run);
-      const box = run.doc.querySelector(questionSelector);
-      const type = box?.querySelector('.item-type')?.textContent || '';
-      const match = type.trim().match(/^(\d+)[.．、]\s*(单选|多选|判断)/);
-      if (orders(run)[order - 1].classList.contains('active') && Number(match?.[1]) === order &&
-          box.querySelector('.item-body .problem-body') && box.querySelector('.item-body li input')) {
-        if (match[2][0] !== run.questions[order - 1][0]) fail('页面题型与题库不符，已停止。');
-        return box;
+      const buttons = orders(run);
+      const targetActive = buttons[order - 1].classList.contains('active');
+      reachedTarget ||= targetActive;
+      const activeOrder = Number(buttons.find(item => item.classList.contains('active'))?.dataset.order);
+      if (reachedTarget && !targetActive && activeOrder && activeOrder !== order) fail(`页面已跳到第 ${activeOrder} 题，已停止。`);
+      const box = questionBox(run.doc);
+      const headerElement = box?.querySelector('.item-type');
+      const header = headerElement ? parseHeader(headerElement.textContent || '') : null;
+      const [kind, expectedStem] = run.questions[order - 1];
+      if (box && header?.order === order && targetActive) {
+        if (typeNames[header.type] !== kind) fail('页面题型与题库不符，已停止。');
+        const body = box.querySelector('.item-body') || box;
+        const stemElement = findStem(body, header.type);
+        const ready = stemElement && (header.type === 'blank' ? blankControls(box).length > 0 :
+          header.type === 'subjective' || choiceRows(body).some(row => row.querySelector('input[type=radio],input[type=checkbox]')));
+        if (ready) {
+          await ensureFont(run, box);
+          const displayedStem = fonts.decodedText(stemElement, run, header.type === 'blank');
+          if (!displayedStem) fail(`第 ${order} 题题干为空，已停止。`);
+          if (normalize(displayedStem) !== normalize(expectedStem)) {
+            const message = run.questions.some(question => normalize(question[1]) === normalize(displayedStem)) ?
+              '当前题干对应本讲另一道题，题序可能发生变化' : '当前题干与题库不一致';
+            fail(`${message}，已停止。`);
+          }
+          return { box, header, stem: displayedStem };
+        }
       }
       await sleep(120);
     }
     fail('题号或题目控件未就绪，已停止。');
   }
 
-  function controls(box, kind) {
-    const rows = [...box.querySelectorAll('.item-body ul:is(.list-unstyled-radio,.list-unstyled-checkbox) > li')];
-    return rows.map(row => {
-      const input = row.querySelector(kind === '多' ? 'input[type=checkbox]' : 'input[type=radio]');
-      if (!input) fail('无法识别选项控件，已停止。');
+  function controls(box, kind, run) {
+    const body = box.querySelector('.item-body') || box;
+    return choiceRows(body).map(row => {
+      const input = row.querySelector('input[type=radio],input[type=checkbox]');
+      const expectedType = kind === '多' ? 'checkbox' : 'radio';
+      if (!input || input.type !== expectedType) fail('无法识别选项控件或控件类型与题型不符，已停止。');
       if (kind === '判') {
         const letter = { true: 'A', false: 'B' }[input.value];
         if (!letter) fail('无法确认判断题的正误选项，已停止。');
         return { input, letter, text: letter === 'A' ? '正确' : '错误' };
       }
-      const letter = row.querySelector('.radioInput,.checkboxInput')?.textContent.trim();
-      return { input, letter, text: row.querySelector('.radioText,.checkboxText')?.textContent.trim() || '' };
+      const letterText = row.querySelector('.radioInput,.checkboxInput')?.textContent.trim();
+      const letter = String(/^[A-Z]$/i.test(input.value || '') ? input.value : letterText || '').toUpperCase();
+      const textElement = row.querySelector('.radioText,.checkboxText,.option-item__text');
+      if (!/^[A-Z]$/.test(letter) || !textElement) fail('选项字母或文字容器无法识别，已停止。');
+      const text = fonts.decodedText(textElement, run);
+      if (!text) fail(`选项 ${letter} 内容为空，已停止。`);
+      return { input, letter, text };
     });
   }
 
   function isSelected({ input }) {
     const row = input.closest('li');
-    if (row.querySelector('.el-radio.is-checked, .el-checkbox.is-checked, .el-radio__input.is-checked, .el-checkbox__input.is-checked'))
-      return true;
-    const aria = row.querySelector('[role="radio"][aria-checked], [role="checkbox"][aria-checked]');
-    return aria ? aria.getAttribute('aria-checked') === 'true' : input.checked;
+    return input.checked || input.getAttribute('aria-checked') === 'true' || Boolean(row?.querySelector(
+      '.el-radio.is-checked, .el-checkbox.is-checked, .el-radio__input.is-checked, .el-checkbox__input.is-checked',
+    ));
   }
 
   async function waitForSelection(run, order, kind, originalItems, expected, minDelay = 0) {
     const earliest = Date.now() + minDelay;
-    const deadline = earliest + 2200;
+    const deadline = earliest + 2600;
     let matches = 0;
     let actual = '';
     do {
-      // 组件可能在点击事件返回后才更新，甚至整组替换 input。
       await sleep(60);
       guard(run);
       const buttons = orders(run, true);
       if (!buttons) { matches = 0; continue; }
       const button = buttons[order - 1];
       if (grade(button) !== '未提交') return null;
-      const box = run.doc.querySelector(questionSelector);
-      const number = box?.querySelector('.item-type')?.textContent.trim().match(/^(\d+)[.．、]/)?.[1];
-      if (!button.classList.contains('active') || (number && +number !== order)) {
-        // 手动提交可能早于预选状态的最后一次回读；交给旧题号的批改标记判断。
-        if (buttons.some(b => b !== button && b.classList.contains('active')) || (number && +number !== order))
-          return null;
+      const box = questionBox(run.doc);
+      const headerElement = box?.querySelector('.item-type');
+      const number = headerElement ? parseHeader(headerElement.textContent || '').order : null;
+      if (!button.classList.contains('active') || (number && number !== order)) {
+        if (buttons.some(item => item !== button && item.classList.contains('active')) || (number && number !== order)) return null;
         matches = 0;
         continue;
       }
-      if (!number || !box.querySelector('.item-body li input')) { matches = 0; continue; }
-      const items = controls(box, kind);
-      if (items.length !== originalItems.length || items.some((x, i) =>
-        x.letter !== originalItems[i].letter || x.text !== originalItems[i].text))
+      if (!box || !number) { matches = 0; continue; }
+      const items = controls(box, kind, run);
+      if (items.length !== originalItems.length || items.some((item, index) =>
+        item.letter !== originalItems[index].letter || item.text !== originalItems[index].text)) {
         fail('页面选项发生变化，已停止，请核对。');
-      const checked = items.filter(isSelected).map(x => x.letter).sort().join('');
+      }
+      const checked = items.filter(isSelected).map(item => item.letter).sort().join('');
       if (checked !== actual) matches = 0;
       actual = checked;
       matches = expected === null || actual === expected ? matches + 1 : 0;
       if (matches >= 2 && Date.now() >= earliest) return items;
     } while (Date.now() < deadline);
-    if (expected === null) fail('第 ' + order + ' 题的选项尚未稳定，已停止。');
-    fail('第 ' + order + ' 题未能确认预选，期望 ' + expected + '，页面读到 ' + (actual || '未选') + '。已停止。');
+    if (expected === null) fail(`第 ${order} 题的选项尚未稳定，已停止。`);
+    fail(`第 ${order} 题未能确认预选，期望 ${expected}，页面读到 ${actual || '未选'}。已停止。`);
   }
 
-  async function prepare(run, order, box) {
+  function choiceDelayMs(kind) {
+    const minimum = kind === '多' ? 1100 : 800;
+    return minimum + Math.floor(Math.random() * 401);
+  }
+
+  async function prepareChoice(run, order, box) {
     const [kind, stem, options, key] = run.questions[order - 1];
-    const displayedStem = normalize(box.querySelector('.item-body .problem-body').textContent);
-    if (displayedStem && displayedStem !== normalize(stem) &&
-        run.questions.some(q => normalize(q[1]) === displayedStem))
-      fail('当前题干对应本讲的另一道题，题序发生了变化，已停止。');
-    const items = controls(box, kind);
-    const letters = options.map((_, i) => String.fromCharCode(65 + i));
-    if (items.length !== options.length || !letters.every(l => items.filter(x => x.letter === l).length === 1))
+    const items = controls(box, kind, run);
+    const letters = options.map((_, index) => String.fromCharCode(65 + index));
+    if (items.length !== options.length || !letters.every(letter => items.filter(item => item.letter === letter).length === 1)) {
       fail('选项数量或字母与题库不符，已停止。');
+    }
     const original = options.map(normalize);
-    const indices = items.map(x => original.indexOf(normalize(x.text)));
-    const fullTextMatch = indices.every(i => i >= 0) && new Set(indices).size === items.length;
-    if (!fullTextMatch && items.some((x, i) => indices[i] >= 0 && letters[indices[i]] !== x.letter))
+    const indices = items.map(item => original.indexOf(normalize(item.text)));
+    const fullTextMatch = indices.every(index => index >= 0) && new Set(indices).size === items.length;
+    if (!fullTextMatch && items.some((item, index) => indices[index] >= 0 && letters[indices[index]] !== item.letter)) {
       fail('选项顺序有变化，且部分文字未能匹配。请核对本题。');
-    const optionIndex = x => fullTextMatch ? original.indexOf(normalize(x.text)) : letters.indexOf(x.letter);
-    const wanted = items.filter(x => key.includes(letters[optionIndex(x)]));
+    }
+    const optionIndex = item => fullTextMatch ? original.indexOf(normalize(item.text)) : letters.indexOf(item.letter);
+    const wanted = items.filter(item => key.includes(letters[optionIndex(item)]));
     if (!wanted.length) fail('参考答案未匹配到任何选项，已停止。');
-    const wantedLetters = new Set(wanted.map(x => x.letter));
+    const wantedLetters = new Set(wanted.map(item => item.letter));
     const expected = [...wantedLetters].sort().join('');
-    const ref = wanted.map(x => x.letter + '. ' + options[optionIndex(x)]);
-    status.textContent = run.lesson + '第 ' + order + ' 题正在预选，请稍候。';
-    detail.textContent = stem + '\n参考答案　' + ref.join('、');
+    const reference = wanted.map(item => `${item.letter}. ${options[optionIndex(item)]}`);
+    status.textContent = `${run.lesson}第 ${order} 题正在预选，请稍候。`;
+    detail.textContent = `${stem}\n参考答案　${reference.join('、')}`;
     let live = await waitForSelection(run, order, kind, items, null, choiceDelayMs(kind));
     if (!live) return null;
-    const selected = new Set(live.filter(isSelected).map(x => x.letter));
-    if (live.some(x => selected.has(x.letter) && !wantedLetters.has(x.letter))) fail('当前已有不同的选择，已停止，请核对。');
-    const missing = live.filter(x => wantedLetters.has(x.letter) && !selected.has(x.letter));
-    if (missing.some(x => x.input.disabled)) fail('当前选项已锁定，已停止。');
-    for (const [i, { letter }] of missing.entries()) {
-      const target = live.find(x => x.letter === letter);
-      if (target.input.disabled) fail('当前选项已锁定，已停止。');
+    const selected = new Set(live.filter(isSelected).map(item => item.letter));
+    if (live.some(item => selected.has(item.letter) && !wantedLetters.has(item.letter))) fail('当前已有不同的选择，已停止，请核对。');
+    const missing = live.filter(item => wantedLetters.has(item.letter) && !selected.has(item.letter));
+    for (const [index, { letter }] of missing.entries()) {
+      const target = live.find(item => item.letter === letter);
+      if (target.input.disabled || target.input.closest('label')?.classList.contains('is-disabled')) fail('当前选项已锁定，已停止。');
+      guard(run);
       target.input.click();
       selected.add(letter);
-      const delayBeforeNext = i + 1 < missing.length ? choiceDelayMs(kind) : 0;
-      live = await waitForSelection(run, order, kind, items, [...selected].sort().join(''), delayBeforeNext);
+      const delay = index + 1 < missing.length ? choiceDelayMs(kind) : 0;
+      live = await waitForSelection(run, order, kind, items, [...selected].sort().join(''), delay);
       if (!live) return null;
     }
-    status.textContent = run.lesson + '第 ' + order + ' 题的全部选项已选中，准备自动提交。';
-    return { kind, originalItems: items, expected };
+    status.textContent = `${run.lesson}第 ${order} 题的全部选项已选中，准备自动提交。`;
+    return { type: 'choice', kind, originalItems: items, expected };
+  }
+
+  function normalizedBlankAnswers(run, order) {
+    const [, , , key] = run.questions[order - 1];
+    if (!Array.isArray(key) || !key.length) fail(`第 ${order} 题的填空参考答案待核，已停止。`);
+    return key.map((entry, index) => {
+      if (!entry || entry.blank !== index + 1 || typeof entry.answer !== 'string' || !ExporterCore.cleanText(entry.answer)) {
+        fail(`第 ${order} 题的填空答案编号不连续或答案为空，已停止。`);
+      }
+      return ExporterCore.cleanText(entry.answer);
+    });
+  }
+
+  async function waitForBlanks(run, order, blankCount, expected, minDelay = 0) {
+    const earliest = Date.now() + minDelay;
+    const deadline = earliest + 2600;
+    let matches = 0;
+    let actual = [];
+    do {
+      await sleep(60);
+      guard(run);
+      const buttons = orders(run, true);
+      if (!buttons) { matches = 0; continue; }
+      const button = buttons[order - 1];
+      if (grade(button) !== '未提交') return null;
+      const box = questionBox(run.doc);
+      const headerElement = box?.querySelector('.item-type');
+      const header = headerElement ? parseHeader(headerElement.textContent || '') : null;
+      if (!button.classList.contains('active') || (header && header.order !== order)) {
+        if (buttons.some(item => item !== button && item.classList.contains('active')) || (header && header.order !== order)) return null;
+        matches = 0;
+        continue;
+      }
+      if (!box || !header) { matches = 0; continue; }
+      if (header.type !== 'blank') fail('页面题型在填写过程中发生变化，已停止。');
+      const inputs = blankControls(box);
+      if (inputs.length !== blankCount) fail('填空数量发生变化，已停止。');
+      const values = inputs.map(input => ExporterCore.cleanText(input.value));
+      const signature = JSON.stringify(values);
+      if (signature !== JSON.stringify(actual)) matches = 0;
+      actual = values;
+      matches = expected === null || sameValues(actual, expected) ? matches + 1 : 0;
+      if (matches >= 2 && Date.now() >= earliest) return inputs;
+    } while (Date.now() < deadline);
+    if (expected === null) fail(`第 ${order} 题的填空内容尚未稳定，已停止。`);
+    fail(`第 ${order} 题未能确认全部填空答案，已停止。`);
+  }
+
+  function writeBlank(input, value, run) {
+    const view = run.doc.defaultView;
+    const setter = Object.getOwnPropertyDescriptor(view.HTMLInputElement.prototype, 'value')?.set;
+    if (!setter) fail('无法使用原生输入 setter 填写答案，已停止。');
+    setter.call(input, value);
+    input.dispatchEvent(new view.Event('input', { bubbles: true }));
+    input.dispatchEvent(new view.Event('change', { bubbles: true }));
+  }
+
+  async function prepareBlank(run, order, box) {
+    const [, stem] = run.questions[order - 1];
+    const expected = normalizedBlankAnswers(run, order);
+    const inputs = blankControls(box);
+    if (inputs.length !== expected.length) fail('填空数量与题库答案数量不一致，已停止。');
+    status.textContent = `${run.lesson}第 ${order} 题正在填写，请稍候。`;
+    detail.textContent = `${stem}\n参考答案　${expected.map((answer, index) => `填空${index + 1}：${answer}`).join('；')}`;
+    let live = await waitForBlanks(run, order, inputs.length, null, choiceDelayMs('填'));
+    if (!live) return null;
+    const actual = live.map(input => ExporterCore.cleanText(input.value));
+    for (let index = 0; index < actual.length; index++) {
+      if (actual[index] && actual[index] !== expected[index]) fail(`填空 ${index + 1} 已有不同答案，已停止，请人工核对。`);
+    }
+    for (let index = 0; index < expected.length; index++) {
+      if (actual[index] === expected[index]) continue;
+      const input = live[index];
+      if (input.disabled || input.readOnly) fail(`填空 ${index + 1} 已锁定，已停止。`);
+      guard(run);
+      writeBlank(input, expected[index], run);
+      actual[index] = expected[index];
+      live = await waitForBlanks(run, order, inputs.length, actual, index + 1 < expected.length ? choiceDelayMs('填') : 0);
+      if (!live) return null;
+    }
+    status.textContent = `${run.lesson}第 ${order} 题的全部空位已确认，准备自动提交。`;
+    return { type: 'blank', kind: '填', blankCount: inputs.length, expected };
   }
 
   function findSubmitButton(run) {
-    const box = run.doc.querySelector(questionSelector);
-    const roots = [...new Set([
-      box,
-      box?.closest('.container-problem'),
-      box?.closest('.problem-box'),
-      run.doc,
-    ].filter(Boolean))];
+    const box = questionBox(run.doc, true);
+    const roots = [...new Set([box, box.closest('.container-problem'), box.closest('.problem-box'), run.doc].filter(Boolean))];
     const usable = element => {
-      const rect = element.getBoundingClientRect();
-      const style = element.ownerDocument.defaultView.getComputedStyle(element);
-      if (!rect.width || !rect.height || style.display === 'none' ||
-          style.visibility === 'hidden' || style.opacity === '0') return false;
+      if (!visible(element)) return false;
       if (element.matches(':disabled') || element.getAttribute('aria-disabled') === 'true' ||
           element.classList.contains('disabled') || element.classList.contains('is-disabled')) return false;
       const label = element.tagName === 'INPUT' ? element.value : element.textContent;
@@ -651,108 +901,185 @@
   }
 
   async function submitAnswer(run, order, prepared) {
-    // 多选题也必须等全部选项选完；提交前再次确认没有漏选或多选。
-    const live = await waitForSelection(
-      run, order, prepared.kind, prepared.originalItems, prepared.expected, 150);
-    if (!live) return;
-    const actual = live.filter(isSelected).map(x => x.letter).sort().join('');
-    if (actual !== prepared.expected) {
-      fail('第 ' + order + ' 题的最终选项与参考答案不一致，已停止。');
+    let confirmed = false;
+    if (prepared.type === 'blank') {
+      const inputs = await waitForBlanks(run, order, prepared.blankCount, prepared.expected, 150);
+      if (!inputs) return;
+      confirmed = sameValues(inputs.map(input => ExporterCore.cleanText(input.value)), prepared.expected);
+    } else {
+      const live = await waitForSelection(run, order, prepared.kind, prepared.originalItems, prepared.expected, 150);
+      if (!live) return;
+      confirmed = live.filter(isSelected).map(item => item.letter).sort().join('') === prepared.expected;
     }
+    if (!confirmed) fail(`第 ${order} 题的最终答案与题库不一致，已停止。`);
     const button = findSubmitButton(run);
-    if (!button) fail('全部答案已选中，但未找到唯一可用的提交按钮，已停止，请手动提交。');
+    if (!button) fail('全部答案已确认，但未找到唯一可用的提交按钮，已停止，请手动提交。');
     guard(run);
-    status.textContent = run.lesson + '第 ' + order + ' 题选项已完整确认，正在自动提交。';
+    status.textContent = `${run.lesson}第 ${order} 题答案已完整确认，正在自动提交。`;
     button.click();
 
-    // 只点击一次；未观察到提交状态变化时停止，避免重复提交。
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
       guard(run);
       const buttons = orders(run, true);
       if (buttons) {
         const result = grade(buttons[order - 1]);
-        const activeOrder = Number(buttons.find(b => b.classList.contains('active'))?.dataset.order);
+        const activeOrder = Number(buttons.find(item => item.classList.contains('active'))?.dataset.order);
         if (result !== '未提交' || activeOrder === order + 1) return;
       }
       await sleep(120);
     }
-    fail('已点击提交，但未检测到提交结果，已停止，请检查页面。');
+    interrupt('已点击提交，但暂未检测到提交结果；等待页面状态变化后自动继续。');
   }
 
   async function waitForGrade(run, order) {
     let pendingSince = 0;
     let submittedOrAdvanced = false;
+    const deadline = Date.now() + 30000;
     for (;;) {
       guard(run);
+      if (Date.now() >= deadline) fail(`第 ${order} 题等待判分超时，已停止。`);
       const buttons = orders(run, true);
-      const active = buttons?.find(b => b.classList.contains('active'));
+      const active = buttons?.find(button => button.classList.contains('active'));
       const activeOrder = Number(active?.dataset.order);
-      // 批改始终归属于刚才作答的题。雨课堂可能先显示下一题，再重绘旧题的判分图标。
       const result = buttons ? grade(buttons[order - 1]) : null;
       if (result === '错误' || result === '半对') stopOnWrong(order, result);
-      if (result === '全对' && buttons.every(b => grade(b) !== '未提交')) return;
-      if (active && activeOrder !== order && activeOrder !== order + 1)
-        fail('页面已跳到第 ' + activeOrder + ' 题，已停止。');
       if (result === '全对') return;
+      if (active && activeOrder !== order && activeOrder !== order + 1) fail(`页面已跳到第 ${activeOrder} 题，已停止。`);
       if (result === '已提交' || activeOrder === order + 1) submittedOrAdvanced = true;
       if (!active || submittedOrAdvanced) {
         if (!pendingSince) {
           pendingSince = Date.now();
-          status.textContent = '正在等待第 ' + order + ' 题的批改结果。';
+          status.textContent = `正在等待第 ${order} 题的批改结果。`;
         }
-        if (Date.now() - pendingSince >= 6000)
-          fail('第 ' + order + ' 题尚未显示可确认的批改结果，已停止。');
+        if (Date.now() - pendingSince >= 6000) fail(`第 ${order} 题尚未显示可确认的批改结果，已停止。`);
       } else if (pendingSince) {
-        // 未提交时也可能重绘题号栏，回到原题后继续等用户提交。
         pendingSince = 0;
-        status.textContent = '第 ' + order + ' 题请核对选项并提交。';
+        status.textContent = `第 ${order} 题请核对答案并提交。`;
       }
       await sleep(150);
     }
   }
 
+  function progressSignature(run) {
+    const buttons = orders(run, true);
+    if (!buttons) return null;
+    return JSON.stringify({
+      grades: buttons.map(grade),
+      active: Number(buttons.find(button => button.classList.contains('active'))?.dataset.order) || 0,
+    });
+  }
+
+  async function waitForRecovery(run) {
+    let initialProgress = progressSignature(run);
+    let sawInterruption = pageInterrupted();
+    let clearSince = 0;
+    status.textContent = '页面操作被临时打断，等待页面恢复后自动继续。';
+    detail.textContent = '恢复等待期间不会点击页面；如需人工处理，请完成后保持本页打开。也可以点击“停止”。';
+    for (;;) {
+      run.signal.throwIfAborted();
+      const route = routeFromPath(location.pathname);
+      if (route?.page !== 'exercise' || route.courseId !== run.courseId || route.exerciseId !== run.exerciseId) {
+        fail('课程或习题已改变，已停止。');
+      }
+      const interrupted = pageInterrupted();
+      sawInterruption ||= interrupted;
+      const progress = progressSignature(run);
+      if (!interrupted && progress) {
+        if (!initialProgress) {
+          initialProgress = progress;
+        } else if (progress !== initialProgress) {
+          status.textContent = '检测到题目状态已更新，正在恢复。';
+          await sleep(300);
+          return;
+        }
+      }
+      if (!interrupted && sawInterruption) {
+        if (!clearSince) clearSince = Date.now();
+        if (Date.now() - clearSince >= 500) {
+          status.textContent = '页面阻断已消失，正在恢复。';
+          return;
+        }
+      } else {
+        clearSince = 0;
+      }
+      await sleep(200);
+    }
+  }
+
+  function hasAnswer(kind, key) {
+    return kind === '填' ? Array.isArray(key) && key.length > 0 : typeof key === 'string' && key.length > 0;
+  }
+
   async function assist(run) {
     guard(run);
-    // 每次手动开始都以此刻的提交记录为准，保留历史作答。
-    const submittedAtStart = orders(run).map(button => grade(button) !== '未提交');
+    if (!run.submittedAtStart) run.submittedAtStart = orders(run).map(button => grade(button) !== '未提交');
+    const submittedAtStart = run.submittedAtStart;
     for (;;) {
       guard(run);
       const grades = orders(run).map(grade);
-      const newIssue = grades.findIndex((result, i) => !submittedAtStart[i] && (result === '错误' || result === '半对'));
+      const newIssue = grades.findIndex((result, index) => !submittedAtStart[index] && (result === '错误' || result === '半对'));
       if (newIssue >= 0) stopOnWrong(newIssue + 1, grades[newIssue]);
-      const index = grades.findIndex((result, i) => !submittedAtStart[i] && result !== '全对');
+      const index = grades.findIndex((result, position) => !submittedAtStart[position] && result !== '全对');
       if (index < 0) {
-        const outcome = grades.every(result => result === '全对') ? '已全部答对' : '已全部提交';
-        status.textContent = run.lesson + outcome + '，已停止。';
+        status.textContent = `${run.lesson}${grades.every(result => result === '全对') ? '已全部答对' : '已全部提交'}，已停止。`;
         detail.textContent = '';
         return;
       }
       const order = index + 1;
-      const [, stem, , key, note] = run.questions[index];
-      if (grades[index] === '已提交') fail('第 ' + order + ' 题已提交但未见正误，已暂停。再点“开始本讲”可继续。');
-      const box = await showQuestion(run, order);
+      const [kind, stem, , key, note] = run.questions[index];
+      if (grades[index] === '已提交') fail(`第 ${order} 题已提交但未见正误，已暂停。再点“开始本讲”可继续。`);
+      const { box } = await showQuestion(run, order);
       guard(run);
-      if (!key) {
-        detail.textContent = stem + '\n' + note;
-        fail('第 ' + order + ' 题的参考答案待核，已停止。');
+      if (kind === '主') {
+        detail.textContent = stem;
+        fail(`第 ${order} 题是主观题，习题助手不会填写或提交，请自行作答后再继续。`);
       }
-      const prepared = await prepare(run, order, box);
+      if (!hasAnswer(kind, key)) {
+        detail.textContent = `${stem}\n${note}`;
+        fail(`第 ${order} 题的参考答案待核，已停止。`);
+      }
+      const prepared = kind === '填' ? await prepareBlank(run, order, box) : await prepareChoice(run, order, box);
       if (prepared) await submitAnswer(run, order, prepared);
       await waitForGrade(run, order);
+    }
+  }
+
+  async function assistWithRecovery(run) {
+    for (;;) {
+      try {
+        await assist(run);
+        return;
+      } catch (error) {
+        if (!error.recoverable && !pageInterrupted()) throw error;
+        await waitForRecovery(run);
+      }
     }
   }
 
   stop.onclick = () => current?.abort(new Error('已手动停止。'));
   start.onclick = async () => {
     if (current) return;
-    const here = locate();
+    const route = routeFromPath(location.pathname);
     detail.textContent = '';
-    if (!here) { status.textContent = '请先打开这门课的一套习题，等待题目显示。'; return; }
+    if (route?.page !== 'exercise') { status.textContent = '请先打开一门课程的一套习题。'; return; }
+    if (!banks[route.courseId]) {
+      status.textContent = `课程 ${route.courseId} 尚未注册题库，已停止。请先用导出器导出 JSON 并生成 banks 片段。`;
+      return;
+    }
     current = new AbortController();
     start.hidden = true;
     stop.hidden = false;
-    try { await assist({ ...here, signal: current.signal }); }
+    try {
+      const here = await waitForLocate(route, current.signal);
+      if (!here) {
+        status.textContent = '等待后仍未匹配到本课程的章节题库，请核对章节标题。';
+        const titles = [...new Set(allDocuments().flatMap(titleCandidates))];
+        detail.textContent = `当前页面标题：${titles.join('、') || '（空）'}\n已注册章节：${Object.keys(banks[route.courseId]).join('、')}`;
+        return;
+      }
+      await assistWithRecovery({ ...here, signal: current.signal });
+    }
     catch (error) { status.textContent = error.message || '页面状态发生变化，已停止。'; }
     finally { current = null; stop.hidden = true; start.hidden = false; }
   };

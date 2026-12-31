@@ -18,6 +18,8 @@ test('构建产物内嵌核心代码和字体映射，不依赖运行时模块',
   assert.ok(output.includes('"8282":"4e07"'));
   assert.ok(!output.includes('/*__EXPORTER_CORE__*/'));
   assert.ok(!output.includes('/*__SFNT_CODEC__*/'));
+  assert.ok(!output.includes('/*__FONT_CONTEXT__*/'));
+  assert.ok(output.includes('const FontContext ='));
   assert.ok(!output.includes('/*__FONT_MAPS__*/'));
   assert.ok(!output.includes('/*__FONT_PROFILE__*/'));
   assert.ok(!output.includes("require('opentype.js')"));
